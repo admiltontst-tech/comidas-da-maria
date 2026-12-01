@@ -13,18 +13,19 @@
 <meta name="apple-mobile-web-app-title" content="Cozinha Maria">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="estilo.css">
 <style>
 .app { padding-bottom: 40px; }
 
 .loja { padding: 16px 14px 4px; }
 .pilula svg { width: 16px; height: 16px; }
-.loja .grade2 .chip { min-height: 54px; font-size: 17px; font-weight: 800; }
+.loja .grade2 .chip { min-height: 52px; font-size: 16px; font-weight: 700; }
+.loja .chip.aberto.on, .loja .chip.fechado.on { color: #fff; }
 .loja .chip.aberto.on { background: var(--verde); border-color: var(--verde); }
 .loja .chip.fechado.on { background: #5E4A53; border-color: #5E4A53; }
-.abas { position: sticky; top: 67px; z-index: 15; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 14px; background: rgba(251, 247, 243, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.aba { min-height: 44px; border-radius: 999px; border: 1px solid var(--linha); background: var(--papel); font-weight: 800; color: var(--suave); display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-size: 15px; }
+.abas { position: sticky; top: var(--topo-h, 67px); z-index: 15; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 14px; background: rgba(251, 247, 243, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.aba { min-height: 44px; border-radius: 12px; border: 0; background: var(--campo); font-weight: 700; color: var(--suave); display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-size: 15px; }
 .aba.on { background: var(--vinho); border-color: var(--vinho); color: #fff; }
 .aba .n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--rosa); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
 .aba.on .n { background: #fff; color: var(--vinho); }
@@ -49,7 +50,7 @@
 .prod:first-child { border-top: 0; }
 .prod .n { font-size: 17px; font-weight: 800; }
 .prod.fora .n { text-decoration: line-through; color: #9A8890; }
-.bt { min-width: 64px; height: 44px; border-radius: 12px; font-weight: 800; background: var(--papel); color: #7A6870; border: 1.5px solid var(--linha); }
+.bt { min-width: 64px; height: 44px; border-radius: 12px; font-weight: 700; background: var(--campo); color: #7A6870; border: 0; }
 .bt.tem { background: var(--verde); color: #fff; border-color: var(--verde); }
 .bt.acab { background: var(--vermelho); color: #fff; border-color: var(--vermelho); }
 .grupo { margin: 6px 4px -6px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
@@ -63,17 +64,22 @@ details summary { cursor: pointer; font-family: var(--titulo); font-size: 20px; 
 </head>
 <body>
 <div class="app">
+  <div class="topo-fixo" id="topo">
+    <div class="banner"><img src="img/banner.webp" alt="Comidas Caseiras da Maria" width="1600" height="696" fetchpriority="high"></div>
   <header class="barra">
     <img class="logo" src="img/logo.webp" alt="" width="46" height="46">
     <div class="nome"><b>Comidas Caseiras<br><em>da Maria</em></b><span>Painel da cozinha</span></div>
     <span class="status" id="status" style="display:none">Aberto</span>
     <a class="btn-sacola" href="/" target="_blank" rel="noopener" aria-label="Abrir o cardápio do cliente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1-5H5l-1 5z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></a>
   </header>
+  </div>
+  <div id="topo-espaco"></div>
   <div id="conteudo"><div class="carregando">Carregando…</div></div>
 </div>
 
 <script type="module">
-import { sb, brl, esc, telefoneBonito, carregarTudo, escutarMudancas, porCategoria, numeroPedido, urlArte, ICONES } from './comum.js';
+import { sb, brl, esc, telefoneBonito, carregarTudo, escutarMudancas, porCategoria, numeroPedido, urlArte, ICONES, topoFixo } from './comum.js';
+topoFixo();
 import { VAPID_PUBLIC } from './config.js';
 
 const $ = (s) => document.querySelector(s);
@@ -93,7 +99,7 @@ lerRota();
 
 // ---------- login ----------
 function telaLogin(msg = '') {
-  $('#conteudo').innerHTML = `<div class="banner"><img src="img/banner.webp" alt="Comidas Caseiras da Maria" width="1600" height="696"></div><section class="intro"><h1>Painel da cozinha</h1><p>Entre para ver os pedidos e atualizar o cardápio de hoje.</p></section><main><section class="card"><div class="corpo"><h2>Entrar</h2>
+  $('#conteudo').innerHTML = `<section class="intro"><h1>Painel da cozinha</h1><p>Entre para ver os pedidos e atualizar o cardápio de hoje.</p></section><main><section class="card"><div class="corpo"><h2>Entrar</h2>
     <p class="desc">Use o login da cozinha. Você só precisa entrar uma vez neste celular.</p>
     <form id="f-login">
       <label class="campo">E-mail<input id="l-email" type="email" autocomplete="username" required></label>
@@ -209,8 +215,7 @@ function render() {
   $('#status').style.display = '';
   $('#status').textContent = cfg.aberto ? 'Aberto' : 'Fechado';
   $('#status').classList.toggle('fechado', !cfg.aberto);
-  let h = `<div class="banner"><img src="img/banner.webp" alt="Comidas Caseiras da Maria" width="1600" height="696"></div>
-    <section class="intro"><h1>Painel da cozinha</h1><p>Acompanhe os pedidos e atualize o cardápio de hoje.</p>
+  let h = `    <section class="intro"><h1>Painel da cozinha</h1><p>Acompanhe os pedidos e atualize o cardápio de hoje.</p>
       <div class="pilulas"><span class="pilula">${ICONES.sacola} ${novos ? `${novos} ${novos === 1 ? 'pedido novo' : 'pedidos novos'}` : 'Nenhum pedido novo'}</span><span class="pilula">${ICONES.sino} ${avisos === 'ativo' ? 'Avisos ligados' : 'Avisos desligados'}</span><span class="pilula">${ICONES.fone} ${esc(telefoneBonito(cfg.whatsapp))}</span></div></section>
     <div class="loja"><section class="card"><div class="corpo">
       <div class="linha"><h2 style="font-size:20px">A loja está ${cfg.aberto ? '<span style="color:var(--verde)">aberta</span>' : '<span style="color:var(--suave)">fechada</span>'}</h2></div>

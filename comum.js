@@ -54,3 +54,29 @@ export const ICONES = {
   sino: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
   check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>',
 };
+
+// Banner + barra fixos no topo: banner grande no início, faixa fina ao rolar
+export function topoFixo() {
+  const topo = document.getElementById('topo'), espaco = document.getElementById('topo-espaco');
+  if (!topo || !espaco) return;
+  const banner = topo.querySelector('.banner');
+  const COMPACTO = 78;
+  let compacto = false;
+  const medir = () => {
+    const cheio = Math.round(topo.clientWidth * 696 / 1600);
+    document.documentElement.style.setProperty('--banner-cheio', cheio + 'px');
+    const barra = topo.querySelector('.barra').offsetHeight;
+    espaco.style.height = (cheio + barra) + 'px';
+    document.documentElement.style.setProperty('--topo-h', ((compacto ? COMPACTO : cheio) + barra) + 'px');
+  };
+  const aoRolar = () => {
+    const y = window.scrollY;
+    const novo = compacto ? y > 20 : y > 90; // folga para não ficar piscando
+    if (novo !== compacto) { compacto = novo; topo.classList.toggle('compacto', compacto); medir(); }
+  };
+  window.addEventListener('scroll', aoRolar, { passive: true });
+  window.addEventListener('resize', medir);
+  if ('ResizeObserver' in window) new ResizeObserver(medir).observe(topo.querySelector('.barra'));
+  banner?.querySelector('img')?.addEventListener('load', medir);
+  medir(); aoRolar();
+}

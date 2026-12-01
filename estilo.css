@@ -3,11 +3,12 @@
   --creme: #FBF7F3; --papel: #FFFFFF; --texto: #2A1620; --suave: #75606A; --linha: #EFE5E8;
   --ouro: #C99A3B; --ouro-claro: #FBF1DC; --verde: #2E7D4F; --verde-claro: #E6F3EB; --vermelho: #B3261E; --vermelho-claro: #FBE9E7;
   --sombra: 0 1px 2px rgba(42, 22, 32, .04), 0 6px 20px rgba(42, 22, 32, .06);
-  --titulo: 'Playfair Display', Georgia, serif;
+  --titulo: 'Fraunces', Georgia, serif;
+  --campo: #F6F1EF; --campo-hover: #F1EAE7;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--creme); color: var(--texto); font-family: 'Nunito Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--creme); color: var(--texto); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
 button, input, select, textarea { font-family: inherit; font-size: 16px; color: inherit; }
 button { cursor: pointer; }
 img { max-width: 100%; display: block; }
@@ -114,7 +115,64 @@ label.campo { display: block; margin-top: 14px; font-size: 14px; font-weight: 80
 .esconde { display: none !important; }
 .chip.tam { min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 16px; }
 .chip.tam small { font-size: 14px; font-weight: 800; color: var(--vinho); }
-.chip.tam.on small { color: #fff; opacity: .9; }
+.chip.tam.on small { color: var(--vinho); }
 .pix-passos { font-size: 14px; color: var(--texto); }
 .qr { margin: 12px auto 0; width: 200px; background: #fff; border-radius: 12px; padding: 6px; }
 .qr svg { width: 100%; height: auto; display: block; }
+
+/* ===== Visual moderno ===== */
+body { letter-spacing: -0.005em; -webkit-font-smoothing: antialiased; }
+.intro h1, .card h2, .secao-titulo, .barra .nome b, details summary, .ped .quem { font-weight: 600; letter-spacing: -0.02em; font-variation-settings: 'SOFT' 50; }
+.intro h1 { font-size: 32px; }
+.barra .nome b em, .intro h1 em { font-weight: 600; }
+.card { border-radius: 20px; border-color: #F1E9EB; box-shadow: 0 1px 1px rgba(42,22,32,.03), 0 10px 28px -12px rgba(42,22,32,.14); }
+.pilula { font-size: 13px; font-weight: 600; padding: 6px 12px; border-color: #EEE5E8; }
+.rotulo { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; }
+.preco { font-weight: 700; }
+
+/* campos */
+label.campo { margin-top: 16px; font-size: 13px; font-weight: 700; color: var(--suave); letter-spacing: .01em; }
+.campo input, .campo textarea, .campo select { margin-top: 7px; min-height: 52px; padding: 14px 16px; border: 1.5px solid transparent; border-radius: 14px; background: var(--campo); font-weight: 500; font-size: 16px; color: var(--texto); transition: background .15s, border-color .15s, box-shadow .15s; -webkit-appearance: none; appearance: none; }
+.campo select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2375606A' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+.campo input:hover, .campo textarea:hover, .campo select:hover { background-color: var(--campo-hover); }
+.campo input:focus, .campo textarea:focus, .campo select:focus { background-color: #fff; border-color: var(--vinho); box-shadow: 0 0 0 4px rgba(140, 29, 71, .10); outline: none; }
+.campo input::placeholder, .campo textarea::placeholder { color: #A8979E; font-weight: 500; }
+
+/* seletores segmentados (entrega, pagamento, tamanho, loja aberta/fechada) */
+.grade2, .grade3 { background: var(--campo); padding: 4px; border-radius: 16px; gap: 4px; }
+.grade2 .chip, .grade3 .chip { border: 0; background: transparent; color: var(--suave); min-height: 46px; border-radius: 12px; font-weight: 700; transition: background .15s, color .15s, box-shadow .15s; }
+.grade2 .chip.on, .grade3 .chip.on { background: #fff; color: var(--vinho); box-shadow: 0 1px 2px rgba(42,22,32,.06), 0 3px 10px rgba(42,22,32,.08); }
+.chip.tam { min-height: 56px; }
+
+/* chips soltos (base do prato, filtros) */
+.chips .chip, .filtro .chip { border: 1.5px solid transparent; background: var(--campo); font-weight: 600; }
+.chips .chip.on, .filtro .chip.on { background: var(--vinho); color: #fff; }
+.chips .chip:disabled { background: #F7F3F4; border: 1.5px dashed #DCCFD4; }
+
+/* opções do acompanhamento */
+.opcao { border: 1.5px solid transparent; background: var(--campo); font-weight: 600; border-radius: 14px; transition: background .15s, border-color .15s; }
+.opcao.on { background: #fff; border-color: var(--vinho); box-shadow: 0 3px 12px -4px rgba(140,29,71,.25); }
+.opcao .bola { border-color: #D6C9CE; background: #fff; }
+
+/* botões */
+.btn { border-radius: 14px; font-weight: 700; letter-spacing: .005em; min-height: 52px; transition: background .15s, transform .1s; }
+.btn:active { transform: scale(.98); }
+.btn.claro { border: 1.5px solid #EADDE2; }
+.btn.zap { border-radius: 16px; }
+.flutuante .btn { border-radius: 16px; }
+.qtd { background: var(--campo); }
+.mini button { border-color: #EADDE2; }
+.pix { background: var(--campo); border: 0; border-radius: 16px; padding: 14px 16px; }
+.pix .chip { background: #fff; border: 1.5px solid #EADDE2; }
+.status { font-weight: 700; }
+.aviso { border-radius: 16px; }
+.erro, .ok-box { border-radius: 14px; font-weight: 600; }
+
+/* topo fixo */
+.topo-fixo { position: fixed; top: 0; left: 0; right: 0; z-index: 25; max-width: 520px; margin: 0 auto; background: var(--creme); box-shadow: 0 1px 0 var(--linha); }
+.topo-fixo .barra { position: static; border-bottom: 0; }
+.topo-fixo .banner { aspect-ratio: auto; height: var(--banner-cheio, 226px); transition: height .25s ease; }
+.topo-fixo .banner img { object-position: center 42%; }
+.topo-fixo.compacto .banner { height: 78px; }
+.topo-fixo.compacto { box-shadow: 0 6px 18px -10px rgba(42, 22, 32, .25); }
+[id] { scroll-margin-top: calc(var(--topo-h, 200px) + 12px); }
