@@ -283,9 +283,13 @@ document.addEventListener('click', async (ev) => {
   salvar(); render();
 });
 
+// se a pessoa estiver digitando, espera ela sair do campo para atualizar a tela
+let renderPendente = false;
+const digitando = () => { const a = document.activeElement; return a && ['INPUT', 'TEXTAREA'].includes(a.tagName) && a.type !== 'file'; };
+document.addEventListener('focusout', () => setTimeout(() => { if (renderPendente && !digitando()) { renderPendente = false; render(); } }, 50));
 async function atualizar() {
   if (enviando) return;
-  try { ({ cfg, itens } = await carregarTudo()); render(); }
+  try { ({ cfg, itens } = await carregarTudo()); if (digitando()) { renderPendente = true; renderTopo(); } else render(); }
   catch (e) { if (!cfg) $('#conteudo').innerHTML = '<div class="erro">Não consegui carregar o cardápio. Verifique a internet e tente de novo.</div>'; }
 }
 atualizar();
