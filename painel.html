@@ -24,7 +24,7 @@
 .loja .chip.aberto.on, .loja .chip.fechado.on { color: #fff; }
 .loja .chip.aberto.on { background: var(--verde); border-color: var(--verde); }
 .loja .chip.fechado.on { background: #5E4A53; border-color: #5E4A53; }
-.abas { position: sticky; top: var(--topo-h, 67px); z-index: 15; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 14px; background: rgba(251, 247, 243, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.abas { position: sticky; top: var(--topo-h, 67px); z-index: 15; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 8px 12px; background: rgba(251, 247, 243, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .aba { min-height: 44px; border-radius: 12px; border: 0; background: var(--campo); font-weight: 700; color: var(--suave); display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-size: 15px; }
 .aba.on { background: var(--vinho); border-color: var(--vinho); color: #fff; }
 .aba .n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--rosa); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
@@ -80,6 +80,27 @@ details summary { font-size: 17px; }
 .det-botao[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 .usuario { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linha); font-size: 14.5px; }
 .usuario:first-child { border-top: 0; }
+.kpi-rotulo { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.kpi-grande { font-family: var(--titulo); font-size: 38px; font-weight: 600; letter-spacing: -.02em; color: var(--vinho); margin-top: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.kpis div { background: var(--campo); border-radius: 14px; padding: 10px 12px; }
+.kpis b { display: block; font-size: 17px; font-weight: 800; }
+.kpis span { font-size: 11.5px; color: var(--suave); font-weight: 600; }
+.dica-barra { margin-top: 6px; min-height: 22px; font-size: 13px; color: var(--texto); }
+.dica-barra span { color: var(--suave); }
+.grafico { display: flex; align-items: stretch; gap: 2px; height: 170px; margin-top: 10px; border-bottom: 1px solid var(--linha); }
+.grafico .col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: transparent; border: 0; padding: 0; position: relative; }
+.grafico .bar { width: 100%; max-width: 26px; background: #A8466D; border-radius: 4px 4px 0 0; transition: height .3s; }
+.grafico .col.sel .bar, .grafico .col:hover .bar { background: var(--vinho-2); }
+.grafico .val { font-size: 11px; font-weight: 700; color: var(--texto); margin-bottom: 4px; white-space: nowrap; }
+.grafico .rot { position: absolute; bottom: -20px; font-size: 10.5px; color: var(--suave); font-weight: 600; white-space: nowrap; }
+.grafico + * { margin-top: 24px; }
+.ranking { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.rk-nome { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 600; }
+.rk-nome b { font-weight: 800; }
+.rk-trilho { margin-top: 5px; height: 8px; background: var(--campo); border-radius: 99px; overflow: hidden; }
+.rk-trilho span { display: block; height: 100%; background: var(--vinho); border-radius: 99px; }
+.card:has(.grafico) .corpo { padding-bottom: 30px; }
 </style>
 </head>
 <body>
@@ -106,7 +127,7 @@ const usuarioDe = (nome) => String(nome).normalize('NFD').replace(/[\u0300-\u036
 
 const $ = (s) => document.querySelector(s);
 let cfg = null, itens = [], pedidos = [], admin = false, email = '', dono = false, usuarios = null, msgUsuarios = '';
-let aba = 'pedidos', destaque = null, filtro = 'abertos';
+let aba = 'pedidos', destaque = null, filtro = 'abertos', periodo = 'hoje', barraSel = null;
 let avisos = 'verificando'; // verificando | ativo | inativo | negado | sem-suporte | ios-instalar
 let msgArte = '';
 
@@ -114,7 +135,7 @@ let msgArte = '';
 function lerRota() {
   const h = location.hash.replace('#', '');
   if (h.startsWith('pedido-')) { aba = 'pedidos'; destaque = h.slice(7); filtro = 'todos'; }
-  else if (['pedidos', 'cardapio', 'ajustes'].includes(h)) aba = h;
+  else if (['pedidos', 'vendas', 'cardapio', 'ajustes'].includes(h)) aba = h;
 }
 window.addEventListener('hashchange', () => { lerRota(); render(); if (destaque) rolarDestaque(); });
 lerRota();
@@ -176,6 +197,88 @@ function telaPedidos() {
       ${!abertos(p) ? `<button class="btn claro" data-acao="st" data-v="novo" data-id="${p.id}">Reabrir</button>` : ''}
     </div></section>`).join('');
   return h;
+}
+
+// ---------- vendas ----------
+const inicioDia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+function valorPedido(p) {
+  if (p.total != null) return { v: Number(p.total), completo: true };
+  let v = 0, completo = true;
+  for (const i of p.itens || []) { if (i.preco != null) v += Number(i.preco) * Number(i.qtd); else completo = false; }
+  return { v, completo };
+}
+function grupoItem(texto) {
+  const m = String(texto).match(/^Pratinho.* com (.+)$/);
+  return m ? 'Pratinho c/ ' + m[1] : String(texto);
+}
+function telaVendas() {
+  const hoje = inicioDia(new Date());
+  const ini = periodo === 'hoje' ? hoje : periodo === 'ontem' ? new Date(hoje - 864e5) : new Date(hoje - 6 * 864e5);
+  const fim = periodo === 'ontem' ? hoje : new Date(hoje.getTime() + 864e5);
+  const lista = pedidos.filter((p) => p.status !== 'cancelado' && new Date(p.criado_em) >= ini && new Date(p.criado_em) < fim);
+  let total = 0, incompleto = false, pratinhos = 0;
+  const porItem = {};
+  for (const p of lista) {
+    const { v, completo } = valorPedido(p); total += v; if (!completo) incompleto = true;
+    for (const i of p.itens || []) {
+      const q = Number(i.qtd) || 0;
+      if (/^Pratinho/.test(i.texto)) pratinhos += q;
+      const g = grupoItem(i.texto); porItem[g] = (porItem[g] || 0) + q;
+    }
+  }
+  const media = lista.length ? total / lista.length : 0;
+
+  // barras: por hora (um dia) ou por dia (7 dias)
+  let barras = [];
+  if (periodo === '7dias') {
+    for (let d = 0; d < 7; d++) {
+      const a = new Date(ini.getTime() + d * 864e5), b = new Date(a.getTime() + 864e5);
+      const ps = lista.filter((p) => new Date(p.criado_em) >= a && new Date(p.criado_em) < b);
+      barras.push({ rot: a.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''), dica: a.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }), v: ps.reduce((s, p) => s + valorPedido(p).v, 0), n: ps.length });
+    }
+  } else {
+    const horas = lista.map((p) => new Date(p.criado_em).getHours());
+    const h0 = Math.min(10, ...horas), h1 = Math.max(14, ...horas);
+    for (let h = h0; h <= h1; h++) {
+      const ps = lista.filter((p) => new Date(p.criado_em).getHours() === h);
+      barras.push({ rot: h + 'h', dica: `${h}h às ${h + 1}h`, v: ps.reduce((s, p) => s + valorPedido(p).v, 0), n: ps.length });
+    }
+  }
+  const max = Math.max(1, ...barras.map((b) => b.v));
+  const iMax = barras.reduce((m, b, i) => (b.v > barras[m].v ? i : m), 0);
+  const sel = barraSel != null && barras[barraSel] ? barras[barraSel] : null;
+  const pulo = barras.length > 9 ? 2 : 1;
+  const ranking = Object.entries(porItem).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const maxR = Math.max(1, ...ranking.map((r) => r[1]));
+  const nomePeriodo = { hoje: 'hoje', ontem: 'ontem', '7dias': 'nos últimos 7 dias' }[periodo];
+
+  return `<h2 class="secao-titulo">Vendas</h2>
+    <div class="grade3"><button class="chip ${periodo === 'hoje' ? 'on' : ''}" data-acao="periodo" data-v="hoje">Hoje</button><button class="chip ${periodo === 'ontem' ? 'on' : ''}" data-acao="periodo" data-v="ontem">Ontem</button><button class="chip ${periodo === '7dias' ? 'on' : ''}" data-acao="periodo" data-v="7dias">7 dias</button></div>
+    <section class="card"><div class="corpo">
+      <div class="kpi-rotulo">Total vendido ${nomePeriodo}</div>
+      <div class="kpi-grande">${brl(total)}</div>
+      ${incompleto ? '<div class="desc" style="margin-top:4px">Alguns itens estavam sem preço e não entraram na soma.</div>' : ''}
+      <div class="kpis">
+        <div><b>${lista.length}</b><span>${lista.length === 1 ? 'pedido' : 'pedidos'}</span></div>
+        <div><b>${pratinhos}</b><span>pratinhos</span></div>
+        <div><b>${brl(media)}</b><span>média por pedido</span></div>
+      </div>
+    </div></section>
+    <section class="card"><div class="corpo">
+      <h2>${periodo === '7dias' ? 'Vendas por dia' : 'Vendas por hora'}</h2>
+      <div class="dica-barra">${sel ? `<b>${esc(sel.dica)}</b> · ${brl(sel.v)} · ${sel.n} ${sel.n === 1 ? 'pedido' : 'pedidos'}` : '<span>Toque numa barra para ver o valor</span>'}</div>
+      ${lista.length ? `<div class="grafico" role="img" aria-label="Vendas ${nomePeriodo}">
+        ${barras.map((b, i) => `<button class="col ${barraSel === i ? 'sel' : ''}" data-acao="barra" data-v="${i}" aria-label="${esc(b.dica)}: ${brl(b.v)}">
+          <span class="val">${i === iMax && b.v > 0 && barraSel == null ? brl(b.v).replace(',00', '') : ''}</span>
+          <span class="bar" style="height:${b.v ? Math.max(4, (b.v / max) * 100) : 0}%"></span>
+          <span class="rot">${i % pulo === 0 || barras.length <= 9 ? esc(b.rot) : ''}</span></button>`).join('')}
+      </div>` : `<p class="vazio" style="margin-top:12px">Nenhuma venda ${nomePeriodo}.</p>`}
+    </div></section>
+    <section class="card"><div class="corpo">
+      <h2>Mais vendidos</h2>
+      ${ranking.length ? `<div class="ranking">${ranking.map(([n, q]) => `<div class="rk"><div class="rk-nome"><span>${esc(n)}</span><b>${q}</b></div><div class="rk-trilho"><span style="width:${(q / maxR) * 100}%"></span></div></div>`).join('')}</div>` : `<p class="vazio" style="margin-top:12px">Nada vendido ${nomePeriodo}.</p>`}
+    </div></section>
+    <p class="nota">Pedidos cancelados não entram na conta.</p>`;
 }
 
 function telaCardapio() {
@@ -246,8 +349,8 @@ function render() {
       <div class="linha"><h2 style="font-size:20px">A loja está ${cfg.aberto ? '<span style="color:var(--verde)">aberta</span>' : '<span style="color:var(--suave)">fechada</span>'}</h2></div>
       <div class="grade2" style="margin-top:12px"><button class="chip aberto ${cfg.aberto ? 'on' : ''}" data-acao="aberto" data-v="1">Estamos abertos</button><button class="chip fechado ${cfg.aberto ? '' : 'on'}" data-acao="aberto" data-v="0">Estamos fechados</button></div>
     </div></section></div>
-    <nav class="abas"><a class="aba ${aba === 'pedidos' ? 'on' : ''}" href="#pedidos">Pedidos${novos ? `<span class="n">${novos}</span>` : ''}</a><a class="aba ${aba === 'cardapio' ? 'on' : ''}" href="#cardapio">Cardápio</a><a class="aba ${aba === 'ajustes' ? 'on' : ''}" href="#ajustes">Ajustes</a></nav>
-    <main>${aba === 'pedidos' ? telaPedidos() : aba === 'cardapio' ? telaCardapio() : telaAjustes()}<div id="msg-erro"></div></main>`;
+    <nav class="abas"><a class="aba ${aba === 'pedidos' ? 'on' : ''}" href="#pedidos">Pedidos${novos ? `<span class="n">${novos}</span>` : ''}</a><a class="aba ${aba === 'vendas' ? 'on' : ''}" href="#vendas">Vendas</a><a class="aba ${aba === 'cardapio' ? 'on' : ''}" href="#cardapio">Cardápio</a><a class="aba ${aba === 'ajustes' ? 'on' : ''}" href="#ajustes">Ajustes</a></nav>
+    <main>${aba === 'pedidos' ? telaPedidos() : aba === 'vendas' ? telaVendas() : aba === 'cardapio' ? telaCardapio() : telaAjustes()}<div id="msg-erro"></div></main>`;
   const abertos = [...document.querySelectorAll('details[open]')].map((d) => d.querySelector('summary').textContent);
   $('#conteudo').innerHTML = h;
   document.querySelectorAll('details').forEach((d) => { if (abertos.includes(d.querySelector('summary').textContent)) d.open = true; });
@@ -415,7 +518,9 @@ document.addEventListener('click', async (ev) => {
     if (v === 'cancelado' && !confirm(`Cancelar o pedido de ${p.nome}?`)) return;
     p.status = v; render();
     r = await sb.from('maria_pedidos').update({ status: v }).eq('id', id);
-  } else if (acao === 'filtro') { filtro = v; destaque = null; return render(); }
+  } else if (acao === 'periodo') { periodo = v; barraSel = null; return render(); }
+  else if (acao === 'barra') { barraSel = barraSel === Number(v) ? null : Number(v); return render(); }
+  else if (acao === 'filtro') { filtro = v; destaque = null; return render(); }
   else if (acao === 'verComp') {
     const p = pedidos.find((x) => x.id === id);
     const janela = window.open('', '_blank');
