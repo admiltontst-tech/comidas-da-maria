@@ -179,3 +179,47 @@ label.campo { margin-top: 16px; font-size: 13px; font-weight: 700; color: var(--
 .barra .nome b { font-size: 16px; }
 .status { padding: 6px 10px; }
 @media (max-width: 400px) { .barra { gap: 10px; padding: 8px 12px; } .barra .nome b { font-size: 15px; } .barra .logo { width: 42px; height: 42px; } }
+
+/* ===== Tamanhos padrão de celular ===== */
+body { font-size: 15px; }
+button { font-size: 15px; }
+.intro { padding: 18px 16px 4px; }
+.intro h1 { font-size: 25px; line-height: 1.2; }
+.intro p { font-size: 14.5px; margin-top: 8px; }
+.pilula { font-size: 12.5px; padding: 5px 11px; }
+.pilula svg { width: 14px; height: 14px; }
+.secao-titulo { font-size: 19px; margin: 8px 4px -6px; }
+.card h2 { font-size: 18px; }
+.card .desc, .desc { font-size: 13.5px; }
+.card .corpo { padding: 16px; }
+.preco { font-size: 15px; }
+.rotulo { font-size: 10.5px; margin: 16px 0 8px; }
+.chip { min-height: 42px; font-size: 14px; padding: 0 14px; }
+.grade2 .chip, .grade3 .chip { min-height: 42px; font-size: 14px; }
+.chip.tam { min-height: 50px; font-size: 14.5px; }
+.chip.tam small { font-size: 12.5px; }
+.opcao { min-height: 46px; font-size: 14.5px; padding: 0 12px 0 14px; }
+.opcao .bola { width: 20px; height: 20px; }
+.tag-acabou { font-size: 10px; }
+.lista-itens .item { padding: 12px 14px; }
+.lista-itens .item .n { font-size: 15px; }
+.mais { width: 40px; height: 40px; font-size: 22px; }
+.qtd button { width: 40px; height: 40px; font-size: 18px; }
+.qtd span { font-size: 15px; }
+.item-pedido .txt { font-size: 14px; }
+.item-pedido .txt small { font-size: 12.5px; }
+.mini button { width: 34px; height: 34px; font-size: 16px; }
+.mini span { font-size: 14px; }
+.total { font-size: 16px; }
+label.campo { font-size: 12.5px; }
+.campo input, .campo textarea, .campo select { min-height: 48px; padding: 12px 14px; font-size: 16px; }
+.btn { min-height: 48px; font-size: 15px; }
+.btn.zap { min-height: 54px; font-size: 15.5px; }
+.flutuante .btn { min-height: 52px; font-size: 15px; }
+.nota, .rodape { font-size: 12.5px; }
+.pix, .pix-passos { font-size: 13px; }
+.pix .chave { font-size: 14px; }
+.aviso { font-size: 14px; }
+.erro, .ok-box { font-size: 14px; }
+.barra .nome span { font-size: 12px; }
+.status { font-size: 12px; padding: 5px 10px; }
