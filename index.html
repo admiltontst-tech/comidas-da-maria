@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comidas Caseiras da Maria — Cardápio de hoje</title>
+<meta name="description" content="Cardápio de hoje. Monte seu pedido e envie pelo WhatsApp.">
+<meta name="theme-color" content="#C2185B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <div class="marca">Comidas Caseiras<br>da Maria</div>
+    <div class="selo" id="selo">Hoje tem!</div>
+    <div class="sub">Fazemos entregas · comida feita com amor</div>
+  </header>
+  <main id="conteudo"><div class="carregando">Carregando o cardápio…</div></main>
+</div>
+
+<script type="module">
+import { sb, brl, esc, telefoneBonito, carregarTudo, escutarMudancas, porCategoria } from './comum.js';
+import { NOME_LOJA } from './config.js';
+
+const $ = (s) => document.querySelector(s);
+const ICONE_ZAP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>';
+
+let cfg = null, itens = [];
+let escolha = { base: null, acomp: null, qtd: 1 };
+let form = { nome: '', tipo: 'entrega', endereco: '', pag: 'pix', troco: '', obs: '' };
+let pedido = [];
+let enviado = false;
+
+// guarda o pedido no aparelho do cliente (se o navegador deixar)
+try { pedido = JSON.parse(localStorage.getItem('maria_pedido') || '[]'); form = { ...form, ...JSON.parse(localStorage.getItem('maria_form') || '{}') }; } catch (e) {}
+function salvar() { try { localStorage.setItem('maria_pedido', JSON.stringify(pedido)); localStorage.setItem('maria_form', JSON.stringify({ nome: form.nome, tipo: form.tipo, endereco: form.endereco })); } catch (e) {} }
+
+const disp = (id) => itens.some((i) => i.id === id && i.disponivel);
+
+function opcoesBase() {
+  const bases = porCategoria(itens, 'base').filter((b) => b.disponivel);
+  const ops = bases.map((b) => ({ chave: b.id, nome: b.nome, ids: [b.id] }));
+  if (bases.length === 2) ops.push({ chave: 'ambos', nome: `${bases[0].nome} + ${bases[1].nome}`, ids: bases.map((b) => b.id) });
+  return ops;
+}
+
+function precoLinha(l) {
+  if (l.tipo === 'prato') return cfg.preco_prato != null ? Number(cfg.preco_prato) * l.qtd : null;
+  const it = itens.find((i) => i.id === l.id);
+  return it && it.preco != null ? Number(it.preco) * l.qtd : null;
+}
+const textoLinha = (l) => l.tipo === 'prato' ? `${l.qtd}x Pratinho ${l.base} com ${l.acomp}` : `${l.qtd}x ${l.nome}`;
+const linhaOk = (l) => l.tipo === 'prato' ? l.baseIds.every(disp) && disp(l.acompId) : disp(l.id);
+
+function render() {
+  if (!cfg) return;
+  $('#selo').textContent = cfg.aberto ? 'Hoje tem!' : 'Vendas fechadas';
+  if (!cfg.aberto) {
+    $('#conteudo').innerHTML = `<section class="card fechado"><h2>Hoje não tem venda</h2><p>${esc(cfg.aviso || 'Volte no fim de semana! Avisamos no status do WhatsApp.')}</p></section>`;
+    return;
+  }
+  const bases = opcoesBase();
+  if (!bases.some((b) => b.chave === escolha.base)) escolha.base = bases.length ? bases[bases.length - 1].chave : null;
+  const acomps = porCategoria(itens, 'acomp');
+  if (!acomps.some((a) => a.id === escolha.acomp && a.disponivel)) escolha.acomp = (acomps.find((a) => a.disponivel) || {}).id || null;
+  const pratoDisponivel = bases.length && acomps.some((a) => a.disponivel);
+  const avulsos = porCategoria(itens, 'avulso');
+
+  const precos = pedido.map(precoLinha);
+  const total = precos.every((p) => p != null) ? precos.reduce((a, b) => a + b, 0) : null;
+  const algumRuim = pedido.some((l) => !linhaOk(l));
+
+  let h = '';
+  if (cfg.aviso) h += `<div class="card" style="text-align:center;font-weight:800">${esc(cfg.aviso)}</div>`;
+
+  // Pratinho
+  h += `<section class="card"><div class="linha"><h2>Monte seu pratinho</h2>${cfg.preco_prato != null ? `<span class="preco">${brl(cfg.preco_prato)}</span>` : ''}</div>`;
+  if (!pratoDisponivel) {
+    h += `<p class="vazio" style="margin-top:12px">Os pratinhos de hoje acabaram. 😢</p>`;
+  } else {
+    h += `<p class="rotulo">1. Escolha a base</p><div class="chips">` +
+      bases.map((b) => `<button class="chip ${b.chave === escolha.base ? 'on' : ''}" data-acao="base" data-v="${b.chave}">${esc(b.nome)}</button>`).join('') +
+      porCategoria(itens, 'base').filter((b) => !b.disponivel).map((b) => `<button class="chip" disabled>${esc(b.nome)} · acabou</button>`).join('') +
+      `</div><p class="rotulo">2. Escolha o acompanhamento</p><div class="opcoes">` +
+      acomps.map((a) => `<button class="opcao ${a.id === escolha.acomp ? 'on' : ''}" data-acao="acomp" data-v="${a.id}" ${a.disponivel ? '' : 'disabled'}><span class="nome">${esc(a.nome)}</span>${a.disponivel ? '' : '<span class="acabou">ACABOU</span>'}</button>`).join('') +
+      `</div><div class="linha" style="margin-top:18px"><div class="qtd"><button data-acao="menos" aria-label="Diminuir">−</button><span>${escolha.qtd}</span><button data-acao="mais" aria-label="Aumentar">+</button></div><button class="btn" style="flex:1" data-acao="addPrato">Adicionar</button></div>`;
+  }
+  h += `</section>`;
+
+  // Avulsos (cachorro-quente etc.)
+  for (const a of avulsos) {
+    h += `<section class="card linha"><div><h2 style="font-size:18px;${a.disponivel ? '' : 'text-decoration:line-through;color:#8C7A82'}">${esc(a.nome)}</h2>${a.preco != null ? `<div class="preco" style="margin-top:4px">${brl(a.preco)}</div>` : ''}</div>` +
+      (a.disponivel ? `<button class="btn contorno" data-acao="addAvulso" data-v="${a.id}">+ Adicionar</button>` : `<span class="acabou">ACABOU</span>`) + `</section>`;
+  }
+
+  // Pedido
+  h += `<section class="card"><h2 style="margin-bottom:12px">Seu pedido</h2>`;
+  if (!pedido.length) h += `<p class="vazio">Nada ainda. Escolha acima e toque em Adicionar.</p>`;
+  h += `<div class="opcoes">` + pedido.map((l, i) => `<div class="item-pedido ${linhaOk(l) ? '' : 'ruim'}"><div class="txt">${esc(textoLinha(l))}${linhaOk(l) ? '' : '<small>Esse item acabou. Remova para continuar.</small>'}</div>
+    <div class="mini"><button data-acao="tirar" data-i="${i}" aria-label="Diminuir">−</button><button data-acao="por" data-i="${i}" aria-label="Aumentar">+</button></div></div>`).join('') + `</div>`;
+  if (total != null && pedido.length) h += `<div class="linha total"><span>Total</span><span>${brl(total)}</span></div>`;
+
+  h += `<label class="campo">Seu nome<input id="f-nome" type="text" autocomplete="name" value="${esc(form.nome)}" placeholder="Ex.: Ana"></label>
+    <p class="rotulo" style="text-transform:none;font-size:14px;color:inherit;letter-spacing:0">Como quer receber?</p>
+    <div class="grade2">${[['entrega', 'Entrega'], ['retirada', 'Vou buscar']].map(([k, n]) => `<button class="chip ${form.tipo === k ? 'on' : ''}" data-acao="tipo" data-v="${k}">${n}</button>`).join('')}</div>
+    ${form.tipo === 'entrega' ? `<label class="campo">Endereço<textarea id="f-end" rows="2" autocomplete="street-address" placeholder="Rua, número, bairro e ponto de referência">${esc(form.endereco)}</textarea></label>` : ''}
+    <p class="rotulo" style="text-transform:none;font-size:14px;color:inherit;letter-spacing:0">Pagamento</p>
+    <div class="grade3">${[['pix', 'Pix'], ['dinheiro', 'Dinheiro'], ['cartao', 'Cartão']].map(([k, n]) => `<button class="chip ${form.pag === k ? 'on' : ''}" data-acao="pag" data-v="${k}">${n}</button>`).join('')}</div>
+    ${form.pag === 'pix' && cfg.chave_pix ? `<div class="pix"><span>Chave Pix: <b>${esc(cfg.chave_pix)}</b></span><button class="chip" data-acao="copiarPix">Copiar</button></div>` : ''}
+    ${form.pag === 'dinheiro' ? `<label class="campo">Troco para quanto? (opcional)<input id="f-troco" type="text" inputmode="decimal" value="${esc(form.troco)}" placeholder="Ex.: 50"></label>` : ''}
+    <label class="campo">Observação (opcional)<input id="f-obs" type="text" value="${esc(form.obs)}" placeholder="Ex.: sem cebola, portão azul"></label>
+  </section>`;
+
+  h += `<div id="msg-erro"></div>
+    <button class="btn zap" data-acao="enviar" ${!pedido.length || algumRuim ? 'disabled' : ''}>${ICONE_ZAP} Enviar pedido pelo WhatsApp</button>
+    <p class="nota">A mensagem já vai pronta. É só apertar enviar no WhatsApp.<br>Dúvidas: ${esc(telefoneBonito(cfg.whatsapp))}</p>`;
+  if (enviado) h += `<div class="card" style="text-align:center"><p style="margin:0 0 10px;font-weight:800">Já enviou no WhatsApp?</p><button class="btn contorno" data-acao="limpar">Sim, começar novo pedido</button></div>`;
+
+  // preserva o que a pessoa está digitando se o cardápio atualizar sozinho
+  const foco = document.activeElement && document.activeElement.id;
+  $('#conteudo').innerHTML = h;
+  if (foco && document.getElementById(foco)) document.getElementById(foco).focus();
+}
+
+function lerCampos() {
+  const v = (id) => (document.getElementById(id) || {}).value;
+  if (v('f-nome') !== undefined) form.nome = v('f-nome');
+  if (v('f-end') !== undefined) form.endereco = v('f-end');
+  if (v('f-troco') !== undefined) form.troco = v('f-troco');
+  if (v('f-obs') !== undefined) form.obs = v('f-obs');
+}
+
+function montarMensagem() {
+  const linhas = [`*Pedido – ${NOME_LOJA}*`, ''];
+  pedido.forEach((l) => linhas.push(textoLinha(l)));
+  const precos = pedido.map(precoLinha);
+  if (precos.every((p) => p != null)) linhas.push('', `*Total:* ${brl(precos.reduce((a, b) => a + b, 0))}`);
+  linhas.push('', `*Nome:* ${form.nome.trim()}`);
+  linhas.push(form.tipo === 'entrega' ? `*Entrega:* ${form.endereco.trim()}` : '*Retirada:* vou buscar');
+  let pag = { pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão' }[form.pag];
+  if (form.pag === 'dinheiro' && form.troco.trim()) pag += ` (troco para R$ ${form.troco.trim()})`;
+  linhas.push(`*Pagamento:* ${pag}`);
+  if (form.obs.trim()) linhas.push(`*Obs.:* ${form.obs.trim()}`);
+  return linhas.join('\n');
+}
+
+function erro(txt) { $('#msg-erro').innerHTML = txt ? `<div class="erro">${esc(txt)}</div>` : ''; }
+
+document.addEventListener('input', () => { lerCampos(); salvar(); });
+
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-acao]');
+  if (!b || b.disabled) return;
+  lerCampos();
+  const { acao, v } = b.dataset;
+  const i = Number(b.dataset.i);
+  if (acao === 'base') escolha.base = v;
+  else if (acao === 'acomp') escolha.acomp = v;
+  else if (acao === 'mais') escolha.qtd++;
+  else if (acao === 'menos') escolha.qtd = Math.max(1, escolha.qtd - 1);
+  else if (acao === 'addPrato') {
+    const base = opcoesBase().find((o) => o.chave === escolha.base);
+    const ac = itens.find((a) => a.id === escolha.acomp);
+    if (!base || !ac) return;
+    const igual = pedido.find((l) => l.tipo === 'prato' && l.base === base.nome && l.acompId === ac.id);
+    if (igual) igual.qtd += escolha.qtd;
+    else pedido.push({ tipo: 'prato', base: base.nome, baseIds: base.ids, acomp: ac.nome, acompId: ac.id, qtd: escolha.qtd });
+    escolha.qtd = 1;
+  } else if (acao === 'addAvulso') {
+    const it = itens.find((a) => a.id === v);
+    const igual = pedido.find((l) => l.tipo === 'avulso' && l.id === v);
+    if (igual) igual.qtd++; else pedido.push({ tipo: 'avulso', id: it.id, nome: it.nome, qtd: 1 });
+  } else if (acao === 'por') pedido[i].qtd++;
+  else if (acao === 'tirar') { pedido[i].qtd--; if (pedido[i].qtd <= 0) pedido.splice(i, 1); }
+  else if (acao === 'tipo') form.tipo = v;
+  else if (acao === 'pag') form.pag = v;
+  else if (acao === 'copiarPix') { try { await navigator.clipboard.writeText(cfg.chave_pix); b.textContent = 'Copiada!'; } catch (e) {} return; }
+  else if (acao === 'limpar') { pedido = []; enviado = false; form.obs = ''; form.troco = ''; }
+  else if (acao === 'enviar') {
+    if (!form.nome.trim()) return erro('Escreva seu nome.');
+    if (form.tipo === 'entrega' && !form.endereco.trim()) return erro('Escreva o endereço de entrega.');
+    try { ({ cfg, itens } = await carregarTudo()); } catch (e) {}
+    if (!cfg.aberto) { render(); return; }
+    if (pedido.some((l) => !linhaOk(l))) { render(); return erro('Algum item acabou agora há pouco. Veja o seu pedido.'); }
+    const url = `https://wa.me/${String(cfg.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(montarMensagem())}`;
+    enviado = true; salvar(); render();
+    window.location.href = url;
+    return;
+  }
+  salvar(); render();
+});
+
+async function atualizar() {
+  try { ({ cfg, itens } = await carregarTudo()); render(); }
+  catch (e) { if (!cfg) $('#conteudo').innerHTML = '<div class="erro">Não consegui carregar o cardápio. Verifique a internet e tente de novo.</div>'; }
+}
+atualizar();
+escutarMudancas(atualizar);
+</script>
+</body>
+</html>
