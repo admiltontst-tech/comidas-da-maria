@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="estilo.css">
 <style>
 .app { padding-bottom: 40px; }
-.banner { aspect-ratio: 1200 / 380; }
+
 .loja { padding: 16px; }
 .loja .grade2 .chip { min-height: 54px; font-size: 17px; font-weight: 800; }
 .loja .chip.aberto.on { background: var(--verde); border-color: var(--verde); }
@@ -91,7 +91,7 @@ lerRota();
 
 // ---------- login ----------
 function telaLogin(msg = '') {
-  $('#conteudo').innerHTML = `<div class="banner"><img src="img/banner.webp" alt=""></div><main><section class="card"><div class="corpo"><h2>Entrar no painel</h2>
+  $('#conteudo').innerHTML = `<div class="banner"><img src="img/banner.webp" alt="Comidas Caseiras da Maria" width="1600" height="696"></div><main><section class="card"><div class="corpo"><h2>Entrar no painel</h2>
     <p class="desc">Use o login da cozinha. Você só precisa entrar uma vez neste celular.</p>
     <form id="f-login">
       <label class="campo">E-mail<input id="l-email" type="email" autocomplete="username" required></label>
@@ -204,7 +204,7 @@ function render() {
   $('#status').style.display = '';
   $('#status').textContent = cfg.aberto ? 'Aberto' : 'Fechado';
   $('#status').classList.toggle('fechado', !cfg.aberto);
-  let h = `<div class="loja"><section class="card"><div class="corpo">
+  let h = `<div class="banner"><img src="img/banner.webp" alt="Comidas Caseiras da Maria" width="1600" height="696"></div><div class="loja"><section class="card"><div class="corpo">
       <div class="linha"><h2 style="font-size:20px">A loja está ${cfg.aberto ? '<span style="color:var(--verde)">aberta</span>' : '<span style="color:var(--suave)">fechada</span>'}</h2></div>
       <div class="grade2" style="margin-top:12px"><button class="chip aberto ${cfg.aberto ? 'on' : ''}" data-acao="aberto" data-v="1">Estamos abertos</button><button class="chip fechado ${cfg.aberto ? '' : 'on'}" data-acao="aberto" data-v="0">Estamos fechados</button></div>
     </div></section></div>
