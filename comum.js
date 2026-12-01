@@ -19,14 +19,15 @@ export const numeroPedido = (id) => String(id).replace(/-/g, '').slice(0, 6).toU
 
 export const urlArte = (path) => path ? sb.storage.from('maria-arte').getPublicUrl(path).data.publicUrl : null;
 
-export async function carregarTudo() {
+// soDoDia: só o que foi marcado para vender hoje (página do cliente)
+export async function carregarTudo(soDoDia = false) {
   const [c, i] = await Promise.all([
     sb.from('maria_config').select('*').eq('id', 1).single(),
     sb.from('maria_itens').select('*').order('ordem').order('nome'),
   ]);
   if (c.error) throw c.error;
   if (i.error) throw i.error;
-  return { cfg: c.data, itens: i.data };
+  return { cfg: c.data, itens: soDoDia ? i.data.filter((x) => x.no_dia !== false) : i.data };
 }
 
 // Chama "aoMudar" sempre que algo mudar no banco (tempo real) e quando a tela volta a aparecer

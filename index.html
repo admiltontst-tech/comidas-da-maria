@@ -132,8 +132,11 @@ function render() {
   let h = '';
   if (cfg.aviso) h += `<div class="aviso">${esc(cfg.aviso)}</div>`;
 
-  h += `<h2 class="secao-titulo">Hoje tem</h2>
-  <section class="card"><div class="foto"><img src="img/prato.webp" alt="Pratinho com arroz, baião e acompanhamentos" loading="lazy"></div><div class="corpo">
+  const temPrato = porCategoria(itens, 'base').length > 0 && porCategoria(itens, 'acomp').length > 0;
+  h += `<h2 class="secao-titulo">Hoje tem</h2>`;
+  if (!temPrato && !avulsos.length) h += `<section class="card"><div class="corpo" style="text-align:center"><p class="vazio">O cardápio de hoje ainda está sendo preparado. Volte daqui a pouco!</p></div></section>`;
+  if (temPrato) {
+  h += `<section class="card"><div class="foto"><img src="img/prato.webp" alt="Pratinho com arroz, baião e acompanhamentos" loading="lazy"></div><div class="corpo">
     <div class="linha"><h2>Pratinho da Maria</h2></div>
     <p class="desc">Escolha o tamanho, a base e um acompanhamento.</p>`;
   if (!pratoOk) h += `<p class="vazio" style="margin-top:14px;font-weight:700">Os pratinhos de hoje acabaram.</p>`;
@@ -148,9 +151,10 @@ function render() {
       `</div><div class="linha" style="margin-top:18px"><div class="qtd"><button data-acao="menos" aria-label="Diminuir">−</button><span>${escolha.qtd}</span><button data-acao="mais" aria-label="Aumentar">+</button></div><button class="btn" style="flex:1" data-acao="addPrato">Adicionar</button></div>`;
   }
   h += `</div></section>`;
+  }
 
   if (avulsos.length) {
-    h += `<h2 class="secao-titulo">Também tem</h2><section class="card lista-itens">` + avulsos.map((a) => `<div class="item ${a.disponivel ? '' : 'fora'}">
+    h += `${temPrato ? '<h2 class="secao-titulo">Também tem</h2>' : ''}<section class="card lista-itens">` + avulsos.map((a) => `<div class="item ${a.disponivel ? '' : 'fora'}">
       <span class="n">${esc(a.nome)}</span>${a.preco != null ? `<span class="preco" style="font-size:16px">${brl(a.preco)}</span>` : ''}
       ${a.disponivel ? `<button class="mais" data-acao="addAvulso" data-v="${a.id}" aria-label="Adicionar ${esc(a.nome)}">+</button>` : '<span class="tag-acabou">ACABOU</span>'}</div>`).join('') + `</section>`;
   }
@@ -227,7 +231,7 @@ async function enviar() {
   if (!form.nome.trim()) return erro('Escreva seu nome.');
   if (form.tipo === 'entrega' && !form.endereco.trim()) return erro('Escreva o endereço de entrega.');
   enviando = true; render();
-  try { ({ cfg, itens } = await carregarTudo()); } catch (e) {}
+  try { ({ cfg, itens } = await carregarTudo(true)); } catch (e) {}
   if (!cfg.aberto) { enviando = false; return render(); }
   if (pedido.some((l) => !linhaOk(l))) { enviando = false; render(); return erro('Algum item acabou agora há pouco. Confira seu pedido.'); }
 
@@ -297,7 +301,7 @@ const digitando = () => { const a = document.activeElement; return a && ['INPUT'
 document.addEventListener('focusout', () => setTimeout(() => { if (renderPendente && !digitando()) { renderPendente = false; render(); } }, 50));
 async function atualizar() {
   if (enviando) return;
-  try { ({ cfg, itens } = await carregarTudo()); if (digitando()) { renderPendente = true; renderTopo(); } else render(); }
+  try { ({ cfg, itens } = await carregarTudo(true)); if (digitando()) { renderPendente = true; renderTopo(); } else render(); }
   catch (e) { if (!cfg) $('#conteudo').innerHTML = '<div class="erro">Não consegui carregar o cardápio. Verifique a internet e tente de novo.</div>'; }
 }
 atualizar();
