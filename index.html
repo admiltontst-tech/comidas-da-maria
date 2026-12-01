@@ -20,7 +20,7 @@
 <div class="app">
   <header class="barra">
     <img class="logo" src="img/logo.webp" alt="" width="46" height="46">
-    <div class="nome"><b>Comidas Caseiras <em>da Maria</em></b><span>Comida boa, feita com amor</span></div>
+    <div class="nome"><b>Comidas Caseiras<br><em>da Maria</em></b><span>Comida boa, feita com amor</span></div>
     <span class="status" id="status">Aberto</span>
     <a class="btn-sacola" href="#pedido" aria-label="Ver meu pedido" id="sacola"></a>
   </header>
@@ -143,7 +143,7 @@ function render() {
     <div class="grade3">${[['pix', 'Pix'], ['dinheiro', 'Dinheiro'], ['cartao', 'Cartão']].map(([k, n]) => `<button class="chip ${form.pag === k ? 'on' : ''}" data-acao="pag" data-v="${k}">${n}</button>`).join('')}</div>`;
   if (form.pag === 'pix') {
     h += cfg.chave_pix ? `<div class="pix"><div class="linha"><div>Chave Pix<div class="chave">${esc(cfg.chave_pix)}</div></div><button class="chip" data-acao="copiarPix">Copiar</button></div>${total != null && pedido.length ? `<div style="margin-top:6px">Valor: <b>${brl(total)}</b></div>` : ''}</div>` : '';
-    h += `<label class="anexo ${comprovante ? 'tem' : ''}">${ICONES.anexo}<span class="arq">${comprovante ? esc(comprovante.name) : 'Anexar comprovante do Pix (opcional)'}</span>
+    h += `<label class="anexo ${comprovante ? 'tem' : ''}">${ICONES.anexo}<span class="arq">${comprovante ? esc(comprovante.name) : 'Anexar comprovante do Pix'}</span>
       ${comprovante ? `<button type="button" data-acao="tirarComp" aria-label="Remover comprovante">${ICONES.x}</button>` : ''}
       <input id="f-comp" type="file" accept="image/*,application/pdf"></label>`;
   }
