@@ -135,7 +135,7 @@ function telaPedidos() {
     <div class="info">
       ${p.total != null ? `<div><b>Total:</b> ${brl(p.total)}</div>` : ''}
       <div><b>${p.tipo === 'entrega' ? 'Entrega:' : 'Retirada'}</b> ${p.tipo === 'entrega' ? esc(p.endereco) : 'cliente vai buscar'}</div>
-      <div><b>Pagamento:</b> ${PAG[p.pagamento]}${p.troco ? ` (troco para ${esc(p.troco)})` : ''}${p.pagamento === 'pix' ? (p.comprovante ? ' · <span style="color:var(--verde);font-weight:800">comprovante anexado</span>' : ' · sem comprovante') : ''}</div>
+      <div><b>Pagamento:</b> ${PAG[p.pagamento]}${p.troco ? ` (troco para ${esc(p.troco)})` : ''}${p.pagamento === 'pix' ? ' · confira o comprovante no WhatsApp' : ''}</div>
       ${p.obs ? `<div><b>Obs.:</b> ${esc(p.obs)}</div>` : ''}
     </div>
     <div class="acoes">

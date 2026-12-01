@@ -46,7 +46,6 @@ const TAM = { pequeno: 'Pequeno', grande: 'Grande' };
 const precoTam = (t) => { const v = t === 'pequeno' ? cfg.preco_pequeno : cfg.preco_grande; return v != null ? Number(v) : null; };
 let form = { nome: '', tipo: 'entrega', endereco: '', pag: 'pix', troco: '', obs: '' };
 let pedido = [];
-let comprovante = null; // arquivo escolhido pelo cliente
 let enviando = false, enviado = null;
 
 try { pedido = JSON.parse(localStorage.getItem('maria_pedido') || '[]'); form = { ...form, ...JSON.parse(localStorage.getItem('maria_form') || '{}') }; } catch (e) {}
@@ -87,7 +86,7 @@ function render() {
   if (enviado) {
     $('#conteudo').innerHTML = `<section class="card"><div class="corpo" style="text-align:center">
       <h2>Pedido nº ${esc(enviado)} enviado!</h2>
-      <p class="desc">Se o WhatsApp não abriu, toque no botão abaixo. A confirmação chega por lá.</p>
+      <p class="desc">${ultimoPix ? 'Agora mande o <b>comprovante do Pix</b> na conversa do WhatsApp para confirmar. ' : ''}Se o WhatsApp não abriu, toque no botão abaixo.</p>
       <a class="btn zap" style="margin-top:16px" href="${esc(ultimaUrl)}">${ICONES.zap} Abrir o WhatsApp de novo</a>
       <button class="btn claro cheio" style="margin-top:10px" data-acao="novo">Fazer outro pedido</button></div></section>`;
     return;
@@ -147,9 +146,7 @@ function render() {
     <div class="grade3">${[['pix', 'Pix'], ['dinheiro', 'Dinheiro'], ['cartao', 'Cartão']].map(([k, n]) => `<button class="chip ${form.pag === k ? 'on' : ''}" data-acao="pag" data-v="${k}">${n}</button>`).join('')}</div>`;
   if (form.pag === 'pix') {
     h += cfg.chave_pix ? `<div class="pix"><div class="linha"><div>Chave Pix<div class="chave">${esc(cfg.chave_pix)}</div></div><button class="chip" data-acao="copiarPix">Copiar</button></div>${total != null && pedido.length ? `<div style="margin-top:6px">Valor: <b>${brl(total)}</b></div>` : ''}</div>` : '';
-    h += `<label class="anexo ${comprovante ? 'tem' : ''}">${ICONES.anexo}<span class="arq">${comprovante ? esc(comprovante.name) : 'Anexar comprovante do Pix'}</span>
-      ${comprovante ? `<button type="button" data-acao="tirarComp" aria-label="Remover comprovante">${ICONES.x}</button>` : ''}
-      <input id="f-comp" type="file" accept="image/*,application/pdf"></label>`;
+    h += `<p class="desc" style="margin-top:10px">Depois de enviar o pedido, mande o <b>comprovante do Pix</b> na conversa do WhatsApp para confirmar.</p>`;
   }
   if (form.pag === 'dinheiro') h += `<label class="campo">Troco para quanto? (opcional)<input id="f-troco" type="text" inputmode="decimal" maxlength="30" value="${esc(form.troco)}" placeholder="Ex.: 50"></label>`;
   h += `<label class="campo">Observação (opcional)<input id="f-obs" type="text" maxlength="300" value="${esc(form.obs)}" placeholder="Ex.: sem cebola, portão azul"></label>
@@ -160,7 +157,7 @@ function render() {
 
   const foco = document.activeElement && document.activeElement.id;
   $('#conteudo').innerHTML = h;
-  if (foco && foco !== 'f-comp' && document.getElementById(foco)) document.getElementById(foco).focus();
+  if (foco && document.getElementById(foco)) document.getElementById(foco).focus();
   observarPedido();
 }
 
@@ -184,8 +181,8 @@ function lerCampos() {
   if (v('f-obs') !== undefined) form.obs = v('f-obs');
 }
 
-let ultimaUrl = '';
-function montarMensagem(id, compOk) {
+let ultimaUrl = '', ultimoPix = false;
+function montarMensagem(id) {
   const L = [`*Pedido nº ${numeroPedido(id)} – ${NOME_LOJA}*`, ''];
   pedido.forEach((l) => L.push(`${l.qtd}x ${nomeLinha(l)}`));
   const t = totalPedido();
@@ -195,7 +192,7 @@ function montarMensagem(id, compOk) {
   let pag = { pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão' }[form.pag];
   if (form.pag === 'dinheiro' && form.troco.trim()) pag += ` (troco para R$ ${form.troco.trim()})`;
   L.push(`*Pagamento:* ${pag}`);
-  if (form.pag === 'pix') L.push(compOk ? `*Comprovante:* enviado pelo site\n${location.origin}/painel.html#pedido-${id}` : '*Comprovante:* vou enviar aqui');
+  if (form.pag === 'pix') L.push('', '_Vou enviar o comprovante do Pix aqui na conversa para confirmar o pedido._');
   if (form.obs.trim()) L.push(`*Obs.:* ${form.obs.trim()}`);
   return L.join('\n');
 }
@@ -211,18 +208,10 @@ async function enviar() {
   if (pedido.some((l) => !linhaOk(l))) { enviando = false; render(); return erro('Algum item acabou agora há pouco. Confira seu pedido.'); }
 
   const id = crypto.randomUUID();
-  let compPath = null;
-  if (form.pag === 'pix' && comprovante) {
-    const ext = (comprovante.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
-    const path = `pedidos/${id}/comprovante.${ext}`;
-    const up = await sb.storage.from('maria-comprovantes').upload(path, comprovante, { contentType: comprovante.type || undefined, upsert: false });
-    if (up.error) { enviando = false; render(); return erro('Não consegui enviar o comprovante. Tente outra foto ou remova o anexo e mande pelo WhatsApp.'); }
-    compPath = path;
-  }
   const ins = await sb.from('maria_pedidos').insert({
     id, nome: form.nome.trim(), tipo: form.tipo, endereco: form.tipo === 'entrega' ? form.endereco.trim() : null,
     pagamento: form.pag, troco: form.pag === 'dinheiro' ? (form.troco.trim() || null) : null, obs: form.obs.trim() || null,
-    itens: pedido.map((l) => ({ texto: nomeLinha(l), qtd: l.qtd, preco: precoUnit(l) })), total: totalPedido(), comprovante: compPath,
+    itens: pedido.map((l) => ({ texto: nomeLinha(l), qtd: l.qtd, preco: precoUnit(l) })), total: totalPedido(),
   });
   if (!ins.error) {
     // avisa o celular da cozinha (não trava o pedido se falhar)
@@ -233,26 +222,20 @@ async function enviar() {
       ]);
     } catch (e) {}
   }
-  ultimaUrl = `https://wa.me/${String(cfg.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(montarMensagem(id, !ins.error && !!compPath))}`;
+  ultimaUrl = `https://wa.me/${String(cfg.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(montarMensagem(id))}`;
+  ultimoPix = form.pag === 'pix';
   enviado = numeroPedido(id);
   enviando = false;
-  pedido = []; comprovante = null; form.obs = ''; form.troco = '';
+  pedido = []; form.obs = ''; form.troco = '';
   salvar(); render(); window.scrollTo(0, 0);
   window.location.href = ultimaUrl;
 }
 
-document.addEventListener('input', (ev) => { if (ev.target.id === 'f-comp') return; lerCampos(); salvar(); });
-document.addEventListener('change', (ev) => {
-  if (ev.target.id !== 'f-comp') return;
-  const f = ev.target.files && ev.target.files[0];
-  if (f && f.size > 8 * 1024 * 1024) { erro('Arquivo muito grande (máx. 8 MB). Tire um print do comprovante.'); return; }
-  comprovante = f || null; lerCampos(); render();
-});
+document.addEventListener('input', () => { lerCampos(); salvar(); });
 
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-acao]');
   if (!b || b.disabled) return;
-  if (b.dataset.acao === 'tirarComp') ev.preventDefault();
   lerCampos();
   const { acao, v } = b.dataset;
   const i = Number(b.dataset.i);
@@ -276,7 +259,6 @@ document.addEventListener('click', async (ev) => {
   else if (acao === 'tirar') { pedido[i].qtd--; if (pedido[i].qtd <= 0) pedido.splice(i, 1); }
   else if (acao === 'tipo') form.tipo = v;
   else if (acao === 'pag') form.pag = v;
-  else if (acao === 'tirarComp') comprovante = null;
   else if (acao === 'copiarPix') { try { await navigator.clipboard.writeText(cfg.chave_pix); b.textContent = 'Copiada!'; } catch (e) {} return; }
   else if (acao === 'novo') { enviado = null; }
   else if (acao === 'enviar') { return enviar(); }
@@ -285,7 +267,7 @@ document.addEventListener('click', async (ev) => {
 
 // se a pessoa estiver digitando, espera ela sair do campo para atualizar a tela
 let renderPendente = false;
-const digitando = () => { const a = document.activeElement; return a && ['INPUT', 'TEXTAREA'].includes(a.tagName) && a.type !== 'file'; };
+const digitando = () => { const a = document.activeElement; return a && ['INPUT', 'TEXTAREA'].includes(a.tagName); };
 document.addEventListener('focusout', () => setTimeout(() => { if (renderPendente && !digitando()) { renderPendente = false; render(); } }, 50));
 async function atualizar() {
   if (enviando) return;
