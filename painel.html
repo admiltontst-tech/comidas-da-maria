@@ -74,6 +74,10 @@ details summary { cursor: pointer; font-family: var(--titulo); font-size: 20px; 
 .aba { min-height: 40px; font-size: 14px; }
 .loja .grade2 .chip { min-height: 46px; font-size: 14.5px; }
 details summary { font-size: 17px; }
+.det-botao > summary { list-style: none; display: flex; align-items: center; justify-content: center; text-align: center; font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: .005em; min-height: 48px; color: #fff; }
+.det-botao > summary::-webkit-details-marker { display: none; }
+.det-botao > summary::after { content: ''; width: 8px; height: 8px; margin-left: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+.det-botao[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 </style>
 </head>
 <body>
@@ -179,7 +183,7 @@ function telaCardapio() {
       <div style="display:flex;gap:6px;flex:none"><button class="bt ${it.disponivel ? 'tem' : ''}" data-acao="tem" data-id="${it.id}">Tem</button><button class="bt ${it.disponivel ? '' : 'acab'}" data-acao="acabou" data-id="${it.id}">Acabou</button></div></div>`).join('')}</section>`;
   }
   h += `<button class="btn claro cheio" data-acao="tudoTem">Começar novo dia (tudo "Tem")</button>
-    <section class="card"><div class="corpo"><details><summary>Adicionar ou remover itens</summary>
+    <details class="det-botao"><summary class="btn cheio">Adicionar ou remover itens</summary><section class="card" style="margin-top:12px"><div class="corpo">
       <form id="f-novo">
         <label class="campo">Nome do item<input name="nome" type="text" required maxlength="60" placeholder="Ex.: Feijoada"></label>
         <label class="campo">Tipo<select name="categoria"><option value="acomp">Acompanhamento do pratinho</option><option value="base">Base do pratinho</option><option value="avulso">Vendido separado (ex.: cachorro-quente)</option></select></label>
@@ -187,7 +191,7 @@ function telaCardapio() {
         <button class="btn cheio" style="margin-top:16px">Adicionar item</button>
       </form>
       <div style="margin-top:16px">${itens.map((it) => `<div class="linha" style="border-top:1px solid var(--linha);padding:4px 0"><span style="font-weight:700">${esc(it.nome)}</span><button class="lixo" data-acao="apagar" data-id="${it.id}" aria-label="Remover ${esc(it.nome)}">${ICONES.lixo}</button></div>`).join('')}</div>
-    </details></div></section>`;
+    </div></section></details>`;
   return h;
 }
 
