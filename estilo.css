@@ -115,3 +115,6 @@ label.campo { display: block; margin-top: 14px; font-size: 14px; font-weight: 80
 .chip.tam { min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 16px; }
 .chip.tam small { font-size: 14px; font-weight: 800; color: var(--vinho); }
 .chip.tam.on small { color: #fff; opacity: .9; }
+.pix-passos { font-size: 14px; color: var(--texto); }
+.qr { margin: 12px auto 0; width: 200px; background: #fff; border-radius: 12px; padding: 6px; }
+.qr svg { width: 100%; height: auto; display: block; }

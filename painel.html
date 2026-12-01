@@ -188,6 +188,8 @@ function telaAjustes() {
         ${porCategoria(itens, 'avulso').map((a) => `<label class="campo">Preço: ${esc(a.nome)} (R$)<input name="preco-${a.id}" type="text" inputmode="decimal" value="${a.preco ?? ''}"></label>`).join('')}
         <label class="campo">WhatsApp que recebe os pedidos (com DDD)<input name="whatsapp" type="tel" value="${esc(telefoneBonito(cfg.whatsapp))}"></label>
         <label class="campo">Chave Pix (aparece para o cliente)<input name="chave_pix" type="text" value="${esc(cfg.chave_pix ?? '')}"></label>
+        <label class="campo">Nome de quem recebe o Pix<input name="pix_nome" type="text" maxlength="60" value="${esc(cfg.pix_nome ?? '')}"></label>
+        <label class="campo">Cidade (para o Pix)<input name="pix_cidade" type="text" maxlength="30" value="${esc(cfg.pix_cidade ?? '')}"></label>
         <label class="campo">Aviso no cardápio (opcional)<input name="aviso" type="text" maxlength="160" value="${esc(cfg.aviso ?? '')}" placeholder="Ex.: Entregas a partir das 11h"></label>
         <button class="btn cheio" style="margin-top:16px">Salvar</button><div id="cfg-ok" style="margin-top:8px"></div>
       </form></div></section>
@@ -237,7 +239,7 @@ async function salvarConfig(e) {
   if (pp === undefined || pg === undefined) return erro('Preço do pratinho inválido. Use só números, ex.: 15 ou 15,50.');
   let zap = String(f.get('whatsapp')).replace(/\D/g, '');
   if (zap.length === 10 || zap.length === 11) zap = '55' + zap;
-  const { error } = await sb.from('maria_config').update({ preco_pequeno: pp, preco_grande: pg, whatsapp: zap, chave_pix: f.get('chave_pix').trim() || null, aviso: f.get('aviso').trim() || null, atualizado_em: new Date().toISOString() }).eq('id', 1);
+  const { error } = await sb.from('maria_config').update({ preco_pequeno: pp, preco_grande: pg, whatsapp: zap, chave_pix: f.get('chave_pix').trim() || null, pix_nome: f.get('pix_nome').trim() || null, pix_cidade: f.get('pix_cidade').trim() || null, aviso: f.get('aviso').trim() || null, atualizado_em: new Date().toISOString() }).eq('id', 1);
   if (error) return erro('Não consegui salvar: ' + error.message);
   for (const a of porCategoria(itens, 'avulso')) {
     const p = num(f.get('preco-' + a.id));
