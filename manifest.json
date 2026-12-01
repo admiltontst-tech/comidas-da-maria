@@ -1,0 +1,13 @@
+{
+  "name": "Painel · Comidas da Maria",
+  "short_name": "Cozinha Maria",
+  "start_url": "/painel.html#pedidos",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF7F3",
+  "theme_color": "#8C1D47",
+  "icons": [
+    { "src": "/img/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

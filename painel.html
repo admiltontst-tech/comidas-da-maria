@@ -2,57 +2,103 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel da cozinha — Comidas da Maria</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel da cozinha · Comidas da Maria</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#C2185B">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800;900&display=swap">
+<meta name="theme-color" content="#FBF7F3">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/logo.webp">
+<link rel="apple-touch-icon" href="img/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cozinha Maria">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
 <link rel="stylesheet" href="estilo.css">
 <style>
-.topo { text-align: left; }
-.topo .marca { font-size: 26px; }
-.sw { width: 72px; height: 44px; border: 0; border-radius: 999px; padding: 4px; display: flex; background: #B9AEB3; justify-content: flex-start; flex: none; }
-.sw.on { background: var(--verde); justify-content: flex-end; }
-.sw span { width: 36px; height: 36px; border-radius: 999px; background: #fff; display: block; }
-.prod { background: #fff; border-radius: 16px; padding: 10px 10px 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 1px 6px rgba(194,24,91,.07); }
+.app { padding-bottom: 40px; }
+.banner { aspect-ratio: 1200 / 380; }
+.loja { padding: 16px; }
+.loja .grade2 .chip { min-height: 54px; font-size: 17px; font-weight: 800; }
+.loja .chip.aberto.on { background: var(--verde); border-color: var(--verde); }
+.loja .chip.fechado.on { background: #5E4A53; border-color: #5E4A53; }
+.abas { position: sticky; top: 67px; z-index: 15; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 14px; background: rgba(251, 247, 243, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.aba { min-height: 44px; border-radius: 999px; border: 1px solid var(--linha); background: var(--papel); font-weight: 800; color: var(--suave); display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-size: 15px; }
+.aba.on { background: var(--vinho); border-color: var(--vinho); color: #fff; }
+.aba .n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--rosa); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+.aba.on .n { background: #fff; color: var(--vinho); }
+.ped { padding: 16px; }
+.ped.destaque { box-shadow: 0 0 0 3px var(--rosa), var(--sombra); }
+.ped .topo-ped { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ped .quem { font-family: var(--titulo); font-size: 20px; font-weight: 700; line-height: 1.2; }
+.ped .meta { font-size: 13px; color: var(--suave); font-weight: 700; margin-top: 2px; }
+.ped ul { margin: 12px 0 0; padding: 0; list-style: none; }
+.ped li { padding: 6px 0; border-top: 1px solid var(--linha); font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
+.ped li:first-child { border-top: 0; }
+.ped .info { margin-top: 10px; font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
+.ped .info b { font-weight: 800; }
+.ped .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ped .acoes .btn { min-height: 46px; flex: 1; padding: 0 14px; font-size: 15px; }
+.st { font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+.st.novo { background: var(--rosa); color: #fff; }
+.st.confirmado { background: var(--ouro-claro); color: #6A4D12; }
+.st.entregue { background: var(--verde-claro); color: var(--verde); }
+.st.cancelado { background: #F2ECEE; color: var(--suave); }
+.prod { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 12px 16px; border-top: 1px solid var(--linha); }
+.prod:first-child { border-top: 0; }
 .prod .n { font-size: 17px; font-weight: 800; }
 .prod.fora .n { text-decoration: line-through; color: #9A8890; }
-.prod .p { font-size: 13px; color: var(--suave); font-weight: 700; }
-.bt { min-width: 62px; height: 44px; border-radius: 12px; font-weight: 900; background: #fff; color: #7A6870; border: 2px solid #E6DCE0; }
+.bt { min-width: 64px; height: 44px; border-radius: 12px; font-weight: 800; background: var(--papel); color: #7A6870; border: 1.5px solid var(--linha); }
 .bt.tem { background: var(--verde); color: #fff; border-color: var(--verde); }
 .bt.acab { background: var(--vermelho); color: #fff; border-color: var(--vermelho); }
-.grupo { margin: 10px 4px 0; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
-.lixo { width: 40px; height: 44px; border: 0; background: transparent; color: #9A8890; }
-.arte img { width: 100%; border-radius: 14px; margin-top: 12px; display: block; }
-details summary { cursor: pointer; font-weight: 900; font-size: 17px; min-height: 32px; }
+.grupo { margin: 6px 4px -6px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+.lixo { width: 44px; height: 44px; border: 0; background: transparent; color: #9A8890; }
+.arte-prev { margin-top: 12px; border-radius: 16px; overflow: hidden; border: 1px solid var(--linha); background: var(--creme); }
+.arte-prev img { width: 100%; }
+details summary { cursor: pointer; font-family: var(--titulo); font-size: 20px; font-weight: 700; min-height: 32px; list-style-position: outside; }
 .ok { color: var(--verde); font-weight: 800; font-size: 14px; }
+.filtro { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="topo">
-    <div style="font-size:15px;font-weight:700">Painel da cozinha</div>
-    <div class="marca">Cardápio de hoje</div>
+  <header class="barra">
+    <img class="logo" src="img/logo.webp" alt="" width="46" height="46">
+    <div class="nome"><b>Painel <em>da cozinha</em></b><span>Comidas Caseiras da Maria</span></div>
+    <span class="status" id="status" style="display:none">Aberto</span>
   </header>
-  <main id="conteudo"><div class="carregando">Carregando…</div></main>
+  <div id="conteudo"><div class="carregando">Carregando…</div></div>
 </div>
 
 <script type="module">
-import { sb, brl, esc, telefoneBonito, carregarTudo, escutarMudancas, porCategoria } from './comum.js';
+import { sb, brl, esc, telefoneBonito, carregarTudo, escutarMudancas, porCategoria, numeroPedido, urlArte, ICONES } from './comum.js';
+import { VAPID_PUBLIC } from './config.js';
 
 const $ = (s) => document.querySelector(s);
-let cfg = null, itens = [], logado = false, admin = false, arteUrl = null, arteFile = null;
-const LIXO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+let cfg = null, itens = [], pedidos = [], admin = false, email = '';
+let aba = 'pedidos', destaque = null, filtro = 'abertos';
+let avisos = 'verificando'; // verificando | ativo | inativo | negado | sem-suporte | ios-instalar
+let msgArte = '';
 
+// ---------- rota (#pedidos, #cardapio, #ajustes, #pedido-<id>) ----------
+function lerRota() {
+  const h = location.hash.replace('#', '');
+  if (h.startsWith('pedido-')) { aba = 'pedidos'; destaque = h.slice(7); filtro = 'todos'; }
+  else if (['pedidos', 'cardapio', 'ajustes'].includes(h)) aba = h;
+}
+window.addEventListener('hashchange', () => { lerRota(); render(); if (destaque) rolarDestaque(); });
+lerRota();
+
+// ---------- login ----------
 function telaLogin(msg = '') {
-  $('#conteudo').innerHTML = `<section class="card"><h2>Entrar</h2>
-    <p class="vazio" style="margin-top:6px">Use o login da cozinha. Você só precisa entrar uma vez neste celular.</p>
+  $('#conteudo').innerHTML = `<div class="banner"><img src="img/banner.webp" alt=""></div><main><section class="card"><div class="corpo"><h2>Entrar no painel</h2>
+    <p class="desc">Use o login da cozinha. Você só precisa entrar uma vez neste celular.</p>
     <form id="f-login">
       <label class="campo">E-mail<input id="l-email" type="email" autocomplete="username" required></label>
       <label class="campo">Senha<input id="l-senha" type="password" autocomplete="current-password" required></label>
       ${msg ? `<div class="erro" style="margin-top:12px">${esc(msg)}</div>` : ''}
-      <button class="btn" style="width:100%;margin-top:16px">Entrar</button>
-    </form></section>`;
+      <button class="btn cheio" style="margin-top:16px">Entrar</button>
+    </form></div></section></main>`;
   $('#f-login').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-senha').value });
@@ -61,78 +107,122 @@ function telaLogin(msg = '') {
   });
 }
 
-function linhaItem(it) {
-  return `<div class="prod ${it.disponivel ? '' : 'fora'}">
-    <div><div class="n">${esc(it.nome)}</div>${it.categoria === 'avulso' ? `<div class="p">${it.preco != null ? brl(it.preco) : 'sem preço'}</div>` : ''}</div>
-    <div style="display:flex;gap:6px;align-items:center;flex:none">
-      <button class="bt ${it.disponivel ? 'tem' : ''}" data-acao="tem" data-id="${it.id}">Tem</button>
-      <button class="bt ${it.disponivel ? '' : 'acab'}" data-acao="acabou" data-id="${it.id}">Acabou</button>
-    </div></div>`;
+// ---------- telas ----------
+const STATUS = { novo: 'NOVO', confirmado: 'CONFIRMADO', entregue: 'ENTREGUE', cancelado: 'CANCELADO' };
+const PAG = { pix: 'Pix', dinheiro: 'Dinheiro', cartao: 'Cartão' };
+const hora = (d) => new Date(d).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+function cardAvisos() {
+  if (avisos === 'ativo') return `<section class="card"><div class="corpo linha"><div><b style="color:var(--verde)">${ICONES.sino} Avisos ativados</b><div class="desc" style="margin:2px 0 0">Este celular avisa quando chegar pedido.</div></div><button class="btn claro" data-acao="testarAviso">Testar</button></div></section>`;
+  if (avisos === 'ios-instalar') return `<section class="card"><div class="corpo"><b>${ICONES.sino} Receber aviso de pedido no iPhone</b><p class="desc">Toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Abra o painel pelo ícone novo e ative os avisos.</p></div></section>`;
+  if (avisos === 'negado') return `<section class="card"><div class="corpo"><b>${ICONES.sino} Avisos bloqueados</b><p class="desc">As notificações deste site estão bloqueadas. Libere nas configurações do navegador (cadeado ao lado do endereço → Notificações → Permitir) e volte aqui.</p></div></section>`;
+  if (avisos === 'sem-suporte') return `<section class="card"><div class="corpo"><b>${ICONES.sino} Avisos</b><p class="desc">Este navegador não recebe avisos. No Android use o Chrome.</p></div></section>`;
+  if (avisos === 'inativo') return `<section class="card"><div class="corpo"><b>${ICONES.sino} Receber aviso de pedido novo</b><p class="desc">O celular toca e mostra o pedido na tela, mesmo bloqueado.</p><button class="btn cheio" style="margin-top:12px" data-acao="ativarAvisos">Ativar avisos neste celular</button></div></section>`;
+  return '';
 }
 
-function render() {
-  if (!admin) return;
-  // não apaga o que alguém está digitando quando chega atualização de outro celular
-  const ativo = document.activeElement;
-  if (ativo && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ativo.tagName) && ativo.closest('form')) return;
-  const grupos = [['base', 'Base do pratinho'], ['acomp', 'Acompanhamentos'], ['avulso', 'Outros (cachorro-quente etc.)']];
-  let h = `<section class="card linha">
-      <div><h2 style="font-size:18px">${cfg.aberto ? 'Vendas abertas' : 'Vendas fechadas'}</h2>
-      <div class="p" style="font-size:13px;color:var(--suave);margin-top:2px">${cfg.aberto ? 'Clientes podem pedir agora' : 'O cardápio mostra que hoje não tem venda'}</div></div>
-      <button class="sw ${cfg.aberto ? 'on' : ''}" data-acao="aberto" aria-label="Abrir ou fechar as vendas"><span></span></button>
-    </section>
-    <p style="margin:0 4px;font-weight:800;color:var(--suave)">Toque em <b style="color:var(--vermelho)">Acabou</b> quando terminar um item. O cardápio atualiza na hora.</p>`;
+function telaPedidos() {
+  const abertos = (p) => p.status === 'novo' || p.status === 'confirmado';
+  const lista = filtro === 'abertos' ? pedidos.filter(abertos) : pedidos;
+  let h = cardAvisos();
+  h += `<div class="filtro"><button class="chip ${filtro === 'abertos' ? 'on' : ''}" data-acao="filtro" data-v="abertos">Em andamento (${pedidos.filter(abertos).length})</button><button class="chip ${filtro === 'todos' ? 'on' : ''}" data-acao="filtro" data-v="todos">Todos</button></div>`;
+  if (!lista.length) h += `<section class="card"><div class="corpo" style="text-align:center"><p class="vazio">${filtro === 'abertos' ? 'Nenhum pedido em andamento.' : 'Nenhum pedido ainda.'}</p></div></section>`;
+  h += lista.map((p) => `<section class="card ped ${destaque === p.id ? 'destaque' : ''}" id="ped-${p.id}">
+    <div class="topo-ped"><div><div class="quem">${esc(p.nome)}</div><div class="meta">Nº ${numeroPedido(p.id)} · ${hora(p.criado_em)}</div></div><span class="st ${p.status}">${STATUS[p.status]}</span></div>
+    <ul>${(p.itens || []).map((i) => `<li><span>${Number(i.qtd)}x ${esc(i.texto)}</span>${i.preco != null ? `<span>${brl(i.preco * i.qtd)}</span>` : ''}</li>`).join('')}</ul>
+    <div class="info">
+      ${p.total != null ? `<div><b>Total:</b> ${brl(p.total)}</div>` : ''}
+      <div><b>${p.tipo === 'entrega' ? 'Entrega:' : 'Retirada'}</b> ${p.tipo === 'entrega' ? esc(p.endereco) : 'cliente vai buscar'}</div>
+      <div><b>Pagamento:</b> ${PAG[p.pagamento]}${p.troco ? ` (troco para ${esc(p.troco)})` : ''}${p.pagamento === 'pix' ? (p.comprovante ? ' · <span style="color:var(--verde);font-weight:800">comprovante anexado</span>' : ' · sem comprovante') : ''}</div>
+      ${p.obs ? `<div><b>Obs.:</b> ${esc(p.obs)}</div>` : ''}
+    </div>
+    <div class="acoes">
+      ${p.comprovante ? `<button class="btn claro" data-acao="verComp" data-id="${p.id}">Ver comprovante</button>` : ''}
+      ${p.status === 'novo' ? `<button class="btn" data-acao="st" data-v="confirmado" data-id="${p.id}">Confirmar</button>` : ''}
+      ${p.status === 'confirmado' ? `<button class="btn" style="background:var(--verde)" data-acao="st" data-v="entregue" data-id="${p.id}">Entregue</button>` : ''}
+      ${abertos(p) ? `<button class="btn claro" data-acao="st" data-v="cancelado" data-id="${p.id}">Cancelar</button>` : ''}
+      ${!abertos(p) ? `<button class="btn claro" data-acao="st" data-v="novo" data-id="${p.id}">Reabrir</button>` : ''}
+    </div></section>`).join('');
+  return h;
+}
+
+function telaCardapio() {
+  const grupos = [['base', 'Base do pratinho'], ['acomp', 'Acompanhamentos'], ['avulso', 'Também tem']];
+  let h = `<p style="margin:0 4px;color:var(--suave);font-weight:700">Toque em <b style="color:var(--vermelho)">Acabou</b> quando terminar um item. O cardápio do cliente muda na hora.</p>`;
   for (const [cat, nome] of grupos) {
     const lista = porCategoria(itens, cat);
     if (!lista.length) continue;
-    h += `<div class="grupo">${nome}</div><div class="opcoes">${lista.map(linhaItem).join('')}</div>`;
+    h += `<div class="grupo">${nome}</div><section class="card">${lista.map((it) => `<div class="prod ${it.disponivel ? '' : 'fora'}">
+      <div><div class="n">${esc(it.nome)}</div>${cat === 'avulso' ? `<div class="desc" style="margin:0;font-size:13px">${it.preco != null ? brl(it.preco) : 'sem preço'}</div>` : ''}</div>
+      <div style="display:flex;gap:6px;flex:none"><button class="bt ${it.disponivel ? 'tem' : ''}" data-acao="tem" data-id="${it.id}">Tem</button><button class="bt ${it.disponivel ? '' : 'acab'}" data-acao="acabou" data-id="${it.id}">Acabou</button></div></div>`).join('')}</section>`;
   }
-  h += `<button class="btn contorno" data-acao="tudoTem">Começar novo dia (marcar tudo como "Tem")</button>
+  h += `<button class="btn claro cheio" data-acao="tudoTem">Começar novo dia (tudo "Tem")</button>
+    <section class="card"><div class="corpo"><details><summary>Adicionar ou remover itens</summary>
+      <form id="f-novo">
+        <label class="campo">Nome do item<input name="nome" type="text" required maxlength="60" placeholder="Ex.: Feijoada"></label>
+        <label class="campo">Tipo<select name="categoria"><option value="acomp">Acompanhamento do pratinho</option><option value="base">Base do pratinho</option><option value="avulso">Vendido separado (ex.: cachorro-quente)</option></select></label>
+        <label class="campo">Preço (só para vendido separado)<input name="preco" type="text" inputmode="decimal" placeholder="Ex.: 8"></label>
+        <button class="btn cheio" style="margin-top:16px">Adicionar item</button>
+      </form>
+      <div style="margin-top:16px">${itens.map((it) => `<div class="linha" style="border-top:1px solid var(--linha);padding:4px 0"><span style="font-weight:700">${esc(it.nome)}</span><button class="lixo" data-acao="apagar" data-id="${it.id}" aria-label="Remover ${esc(it.nome)}">${ICONES.lixo}</button></div>`).join('')}</div>
+    </details></div></section>`;
+  return h;
+}
 
-    <section class="card arte"><h2>Arte do status</h2>
-      <p class="vazio" style="margin-top:6px">Gera a imagem com o cardápio de hoje, já com o que acabou riscado.</p>
-      <button class="btn" style="width:100%;margin-top:12px" data-acao="gerar">Gerar arte do status</button>
-      ${arteUrl ? `<img src="${arteUrl}" alt="Arte do status gerada">
-        <div class="grade2" style="margin-top:12px"><button class="btn" data-acao="compartilhar">Compartilhar</button><a class="btn contorno" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${arteUrl}" download="cardapio-de-hoje.png">Baixar</a></div>` : ''}
-    </section>
+function telaAjustes() {
+  const arte = urlArte(cfg.arte_path);
+  return `<section class="card"><div class="corpo"><h2>Arte do status</h2>
+      <p class="desc">Anexe aqui a arte feita no outro app. Fica salva para quem usa o painel compartilhar no status.</p>
+      ${arte ? `<div class="arte-prev"><img src="${esc(arte)}" alt="Arte do status atual"></div>
+        <div class="grade2" style="margin-top:12px"><button class="btn" data-acao="compartilharArte">Compartilhar</button><a class="btn claro" href="${esc(arte)}" download="arte-do-status" target="_blank" rel="noopener">Baixar</a></div>` : ''}
+      <label class="anexo" style="margin-top:12px">${ICONES.anexo}<span class="arq">${arte ? 'Trocar a arte' : 'Anexar arte do status'}</span><input id="f-arte" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <div id="arte-msg" style="margin-top:8px">${msgArte}</div>
+    </div></section>
 
-    <section class="card"><h2>Link do cardápio</h2>
-      <div class="pix"><b>${esc(linkCardapio())}</b><button class="chip" data-acao="copiarLink">Copiar</button></div>
-    </section>
-
-    <section class="card"><details><summary>Preços e configurações</summary>
+    <section class="card"><div class="corpo"><h2>Preços e dados</h2>
       <form id="f-cfg">
         <label class="campo">Preço do pratinho (R$)<input name="preco_prato" type="text" inputmode="decimal" value="${cfg.preco_prato ?? ''}" placeholder="Ex.: 15"></label>
         ${porCategoria(itens, 'avulso').map((a) => `<label class="campo">Preço: ${esc(a.nome)} (R$)<input name="preco-${a.id}" type="text" inputmode="decimal" value="${a.preco ?? ''}"></label>`).join('')}
         <label class="campo">WhatsApp que recebe os pedidos (com DDD)<input name="whatsapp" type="tel" value="${esc(telefoneBonito(cfg.whatsapp))}"></label>
         <label class="campo">Chave Pix (aparece para o cliente)<input name="chave_pix" type="text" value="${esc(cfg.chave_pix ?? '')}"></label>
-        <label class="campo">Aviso no topo do cardápio (opcional)<input name="aviso" type="text" value="${esc(cfg.aviso ?? '')}" placeholder="Ex.: Entregas a partir das 11h"></label>
-        <button class="btn" style="width:100%;margin-top:16px">Salvar</button><div id="cfg-ok" style="margin-top:8px"></div>
-      </form></details></section>
+        <label class="campo">Aviso no cardápio (opcional)<input name="aviso" type="text" maxlength="160" value="${esc(cfg.aviso ?? '')}" placeholder="Ex.: Entregas a partir das 11h"></label>
+        <button class="btn cheio" style="margin-top:16px">Salvar</button><div id="cfg-ok" style="margin-top:8px"></div>
+      </form></div></section>
 
-    <section class="card"><details><summary>Adicionar ou remover itens</summary>
-      <form id="f-novo">
-        <label class="campo">Nome do item<input name="nome" type="text" required placeholder="Ex.: Feijoada"></label>
-        <label class="campo">Tipo<select name="categoria"><option value="acomp">Acompanhamento do pratinho</option><option value="base">Base do pratinho</option><option value="avulso">Outro (vendido separado)</option></select></label>
-        <label class="campo">Preço (só para "Outro")<input name="preco" type="text" inputmode="decimal" placeholder="Ex.: 8"></label>
-        <button class="btn" style="width:100%;margin-top:16px">Adicionar item</button>
-      </form>
-      <div class="opcoes" style="margin-top:16px">${itens.map((it) => `<div class="linha"><span style="font-weight:700">${esc(it.nome)}</span><button class="lixo" data-acao="apagar" data-id="${it.id}" aria-label="Remover ${esc(it.nome)}">${LIXO}</button></div>`).join('')}</div>
-    </details></section>
+    <section class="card"><div class="corpo"><h2>Link do cardápio</h2>
+      <div class="pix"><div class="linha"><span class="chave">${esc(linkCardapio())}</span><button class="chip" data-acao="copiarLink">Copiar</button></div></div>
+    </div></section>
+    <p class="nota">Conectado como ${esc(email)}</p>
+    <button class="btn claro cheio" data-acao="sair">Sair deste celular</button>`;
+}
 
-    <button class="btn contorno" data-acao="sair">Sair deste celular</button>
-    <div id="msg-erro"></div>`;
-
+function render() {
+  if (!admin) return;
+  const ativo = document.activeElement;
+  if (ativo && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ativo.tagName) && ativo.closest('form')) return;
+  const novos = pedidos.filter((p) => p.status === 'novo').length;
+  $('#status').style.display = '';
+  $('#status').textContent = cfg.aberto ? 'Aberto' : 'Fechado';
+  $('#status').classList.toggle('fechado', !cfg.aberto);
+  let h = `<div class="loja"><section class="card"><div class="corpo">
+      <div class="linha"><h2 style="font-size:20px">A loja está ${cfg.aberto ? '<span style="color:var(--verde)">aberta</span>' : '<span style="color:var(--suave)">fechada</span>'}</h2></div>
+      <div class="grade2" style="margin-top:12px"><button class="chip aberto ${cfg.aberto ? 'on' : ''}" data-acao="aberto" data-v="1">Estamos abertos</button><button class="chip fechado ${cfg.aberto ? '' : 'on'}" data-acao="aberto" data-v="0">Estamos fechados</button></div>
+    </div></section></div>
+    <nav class="abas"><a class="aba ${aba === 'pedidos' ? 'on' : ''}" href="#pedidos">Pedidos${novos ? `<span class="n">${novos}</span>` : ''}</a><a class="aba ${aba === 'cardapio' ? 'on' : ''}" href="#cardapio">Cardápio</a><a class="aba ${aba === 'ajustes' ? 'on' : ''}" href="#ajustes">Ajustes</a></nav>
+    <main>${aba === 'pedidos' ? telaPedidos() : aba === 'cardapio' ? telaCardapio() : telaAjustes()}<div id="msg-erro"></div></main>`;
   const abertos = [...document.querySelectorAll('details[open]')].map((d) => d.querySelector('summary').textContent);
   $('#conteudo').innerHTML = h;
   document.querySelectorAll('details').forEach((d) => { if (abertos.includes(d.querySelector('summary').textContent)) d.open = true; });
-  $('#f-cfg').addEventListener('submit', salvarConfig);
-  $('#f-novo').addEventListener('submit', novoItem);
+  $('#f-cfg')?.addEventListener('submit', salvarConfig);
+  $('#f-novo')?.addEventListener('submit', novoItem);
+  $('#f-arte')?.addEventListener('change', enviarArte);
+  document.title = (novos ? `(${novos}) ` : '') + 'Painel da cozinha · Comidas da Maria';
 }
+function rolarDestaque() { setTimeout(() => document.getElementById('ped-' + destaque)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200); }
 
-const linkCardapio = () => location.origin + location.pathname.replace(/painel(\.html)?$/, '');
+const linkCardapio = () => location.origin + '/';
 const num = (s) => { const t = String(s ?? '').trim().replace(/\s/g, '').replace('R$', '').replace(',', '.'); return t === '' ? null : (isNaN(Number(t)) ? undefined : Number(t)); };
-function erro(t) { const el = $('#msg-erro'); if (el) el.innerHTML = t ? `<div class="erro">${esc(t)}</div>` : ''; else alert(t); }
+function erro(t) { const el = $('#msg-erro'); if (el) { el.innerHTML = t ? `<div class="erro">${esc(t)}</div>` : ''; if (t) el.scrollIntoView({ block: 'center' }); } }
 
 async function salvarConfig(e) {
   e.preventDefault();
@@ -147,6 +237,7 @@ async function salvarConfig(e) {
     const p = num(f.get('preco-' + a.id));
     if (p !== undefined && p !== a.preco) await sb.from('maria_itens').update({ preco: p }).eq('id', a.id);
   }
+  document.activeElement?.blur();
   await atualizar();
   const ok = $('#cfg-ok'); if (ok) ok.innerHTML = '<span class="ok">Salvo!</span>';
 }
@@ -159,124 +250,126 @@ async function novoItem(e) {
   const preco = cat === 'avulso' ? num(f.get('preco')) : null;
   const { error } = await sb.from('maria_itens').insert({ nome: f.get('nome').trim(), categoria: cat, preco: preco === undefined ? null : preco, ordem });
   if (error) return erro('Não consegui adicionar: ' + error.message);
+  document.activeElement?.blur();
   await atualizar();
 }
 
+async function enviarArte(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (f.size > 10 * 1024 * 1024) { msgArte = '<div class="erro">Imagem muito grande (máx. 10 MB).</div>'; return render(); }
+  msgArte = '<span class="desc">Enviando…</span>'; e.target.blur(); render();
+  const ext = ({ 'image/png': 'png', 'image/webp': 'webp' })[f.type] || 'jpg';
+  const path = `status/arte-${Date.now()}.${ext}`;
+  const up = await sb.storage.from('maria-arte').upload(path, f, { contentType: f.type, upsert: false });
+  if (up.error) { msgArte = `<div class="erro">Não consegui enviar: ${esc(up.error.message)}</div>`; return render(); }
+  const antigo = cfg.arte_path;
+  const r = await sb.from('maria_config').update({ arte_path: path }).eq('id', 1);
+  if (r.error) { msgArte = `<div class="erro">Não consegui salvar: ${esc(r.error.message)}</div>`; return render(); }
+  if (antigo) await sb.storage.from('maria-arte').remove([antigo]);
+  msgArte = '<span class="ok">Arte salva!</span>';
+  await atualizar();
+}
+
+// ---------- avisos (push) ----------
+const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const instalado = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function chaveBytes(b64) { const p = '='.repeat((4 - (b64.length % 4)) % 4); const s = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...s].map((c) => c.charCodeAt(0))); }
+
+async function verificarAvisos() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { avisos = ehIOS && !instalado ? 'ios-instalar' : 'sem-suporte'; return; }
+  const reg = await navigator.serviceWorker.register('/sw.js');
+  if (Notification.permission === 'denied') { avisos = 'negado'; return; }
+  const sub = await reg.pushManager.getSubscription();
+  if (sub && Notification.permission === 'granted') { avisos = 'ativo'; await guardarInscricao(sub); }
+  else avisos = 'inativo';
+}
+async function guardarInscricao(sub) {
+  const j = sub.toJSON();
+  await sb.from('maria_push').upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, email });
+}
+async function ativarAvisos() {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { avisos = perm === 'denied' ? 'negado' : 'inativo'; return render(); }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveBytes(VAPID_PUBLIC) });
+    await guardarInscricao(sub);
+    avisos = 'ativo'; render();
+  } catch (e) { render(); erro('Não consegui ativar os avisos: ' + e.message); }
+}
+
+// ---------- som quando chega pedido com o painel aberto ----------
+let audio = null;
+function tocar() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach((t, i) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = i === 2 ? 1046 : 784; g.gain.setValueAtTime(0.0001, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(0.3, audio.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + t + 0.22); o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.25); });
+    navigator.vibrate?.([200, 100, 200]);
+  } catch (e) {}
+}
+
+// ---------- cliques ----------
 document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('[data-acao]');
   if (!b) return;
-  const { acao, id } = b.dataset;
+  const { acao, id, v } = b.dataset;
   let r = null;
   if (acao === 'tem' || acao === 'acabou') {
     const it = itens.find((i) => i.id === id); it.disponivel = acao === 'tem'; render();
     r = await sb.from('maria_itens').update({ disponivel: acao === 'tem' }).eq('id', id);
   } else if (acao === 'aberto') {
-    cfg.aberto = !cfg.aberto; render();
+    cfg.aberto = v === '1'; render();
     r = await sb.from('maria_config').update({ aberto: cfg.aberto }).eq('id', 1);
   } else if (acao === 'tudoTem') {
-    if (!confirm('Marcar todos os itens como "Tem" e abrir as vendas?')) return;
+    if (!confirm('Marcar todos os itens como "Tem" e abrir a loja?')) return;
     r = await sb.from('maria_itens').update({ disponivel: true }).neq('disponivel', true);
     if (!r.error) r = await sb.from('maria_config').update({ aberto: true }).eq('id', 1);
   } else if (acao === 'apagar') {
     const it = itens.find((i) => i.id === id);
     if (!confirm(`Remover "${it.nome}" do cardápio? Isso não pode ser desfeito.`)) return;
     r = await sb.from('maria_itens').delete().eq('id', id);
-  } else if (acao === 'gerar') { b.textContent = 'Gerando…'; await gerarArte(); render(); return; }
-  else if (acao === 'compartilhar') {
+  } else if (acao === 'st') {
+    const p = pedidos.find((x) => x.id === id);
+    if (v === 'cancelado' && !confirm(`Cancelar o pedido de ${p.nome}?`)) return;
+    p.status = v; render();
+    r = await sb.from('maria_pedidos').update({ status: v }).eq('id', id);
+  } else if (acao === 'filtro') { filtro = v; destaque = null; return render(); }
+  else if (acao === 'verComp') {
+    const p = pedidos.find((x) => x.id === id);
+    const janela = window.open('', '_blank');
+    const { data, error } = await sb.storage.from('maria-comprovantes').createSignedUrl(p.comprovante, 600);
+    if (error) { janela?.close(); return erro('Não consegui abrir o comprovante.'); }
+    if (janela) janela.location = data.signedUrl; else location.href = data.signedUrl;
+    return;
+  } else if (acao === 'ativarAvisos') return ativarAvisos();
+  else if (acao === 'testarAviso') {
+    b.textContent = 'Enviando…';
+    const { data, error } = await sb.functions.invoke('maria-notificar', { body: { teste: true } });
+    b.textContent = error ? 'Falhou' : (data?.enviado ? 'Enviado!' : 'Nenhum celular');
+    return;
+  } else if (acao === 'compartilharArte') {
     try {
-      if (navigator.canShare && navigator.canShare({ files: [arteFile] })) await navigator.share({ files: [arteFile] });
-      else erro('Este celular não deixa compartilhar direto. Use o botão Baixar e poste a imagem no status.');
+      const blob = await (await fetch(urlArte(cfg.arte_path))).blob();
+      const file = new File([blob], 'arte-do-status.' + (blob.type.split('/')[1] || 'jpg'), { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+      else erro('Este celular não compartilha direto. Use o botão Baixar e poste no status.');
     } catch (e) {}
     return;
   } else if (acao === 'copiarLink') { try { await navigator.clipboard.writeText(linkCardapio()); b.textContent = 'Copiado!'; } catch (e) {} return; }
-  else if (acao === 'sair') { await sb.auth.signOut(); admin = false; telaLogin(); return; }
+  else if (acao === 'sair') { if (!confirm('Sair do painel neste celular?')) return; await sb.auth.signOut(); admin = false; telaLogin(); return; }
   else return;
   if (r && r.error) erro('Não consegui salvar. Verifique a internet. (' + r.error.message + ')');
   await atualizar();
 });
 
-// ---------- Arte do status (1080x1920) ----------
-function retangulo(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-
-async function gerarArte() {
-  try { await Promise.all([document.fonts.load('96px Pacifico'), document.fonts.load('900 60px Nunito'), document.fonts.load('800 50px Nunito')]); } catch (e) {}
-  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  g.fillStyle = '#C2185B'; g.fillRect(0, 0, W, H);
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillStyle = '#fff'; g.font = '104px Pacifico';
-  g.fillText('Comidas Caseiras', W / 2, 250); g.fillText('da Maria', W / 2, 400);
-  g.fillStyle = '#FFD23F'; retangulo(g, 300, 450, 480, 116, 58); g.fill();
-  g.fillStyle = '#6B0A33'; g.font = '900 68px Nunito'; g.fillText(cfg.aberto ? 'Hoje tem!' : 'Esgotado!', W / 2, 532);
-
-  const bases = porCategoria(itens, 'base'), acomps = porCategoria(itens, 'acomp'), avulsos = porCategoria(itens, 'avulso');
-  const n = acomps.length + avulsos.length;
-  const topo = 620, fundo = 1540, fixo = 60 + 110 + 90 + (avulsos.length ? 90 : 0) + 40;
-  const lh = Math.max(64, Math.min(100, (fundo - topo - fixo) / Math.max(1, n)));
-  const fs = Math.round(lh * 0.56);
-  const altura = fixo + n * lh;
-  const bx = 70, bw = W - 140;
-  g.fillStyle = '#A8743F'; retangulo(g, bx - 14, topo - 14, bw + 28, altura + 28, 34); g.fill();
-  g.fillStyle = '#2B1A20'; retangulo(g, bx, topo, bw, altura, 24); g.fill();
-
-  let y = topo + 60 + 50;
-  // base
-  g.font = '900 62px Nunito'; g.textAlign = 'center';
-  const partes = bases.map((b) => b.nome);
-  const ok = bases.filter((b) => b.disponivel).map((b) => b.nome);
-  g.fillStyle = ok.length ? '#fff' : '#9C8C92';
-  g.fillText(ok.length ? partes.map((p) => ok.includes(p) ? p : p + ' (acabou)').join(' · ') : partes.join(' · ') + ' — acabou', W / 2, y);
-  if (cfg.preco_prato != null) { g.font = '800 40px Nunito'; g.fillStyle = '#FFD23F'; g.fillText('Pratinho ' + brl(cfg.preco_prato), W / 2, y + 56); }
-  y += 110;
-
-  const tag = (txt) => {
-    g.font = '900 36px Nunito'; const tw = g.measureText(txt).width + 50;
-    g.fillStyle = '#E91E73'; retangulo(g, W / 2 - tw / 2, y - 42, tw, 60, 12); g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(txt, W / 2, y); y += 90;
-  };
-  const linha = (it, comPreco) => {
-    const x0 = bx + 70;
-    g.textAlign = 'left'; g.font = `800 ${fs}px Nunito`;
-    if (it.disponivel) {
-      g.strokeStyle = '#FFD23F'; g.lineWidth = 10; g.lineCap = 'round'; g.lineJoin = 'round';
-      g.beginPath(); g.moveTo(x0, y - fs * 0.35); g.lineTo(x0 + 18, y - fs * 0.12); g.lineTo(x0 + 48, y - fs * 0.7); g.stroke();
-      g.fillStyle = '#fff';
-    } else g.fillStyle = '#8F7F85';
-    let txt = it.nome + (comPreco && it.preco != null ? '  ' + brl(it.preco) : '');
-    const maxW = bw - 140 - (it.disponivel ? 0 : 200);
-    while (g.measureText(txt).width > maxW && txt.length > 4) txt = txt.slice(0, -2) + '…';
-    g.fillText(txt, x0 + 80, y);
-    if (!it.disponivel) {
-      const tw = g.measureText(txt).width;
-      g.strokeStyle = '#C9B9BF'; g.lineWidth = 6; g.beginPath(); g.moveTo(x0 + 74, y - fs * 0.32); g.lineTo(x0 + 86 + tw, y - fs * 0.32); g.stroke();
-      g.save(); g.translate(bx + bw - 150, y - fs * 0.3); g.rotate(-0.07);
-      g.fillStyle = '#FFD23F'; retangulo(g, -95, -32, 190, 64, 10); g.fill();
-      g.fillStyle = '#2B1A20'; g.font = '900 34px Nunito'; g.textAlign = 'center'; g.fillText('ACABOU', 0, 12); g.restore();
-    }
-    y += lh;
-  };
-  if (acomps.length) { tag('ACOMPANHAMENTOS'); y += lh * 0.25; acomps.forEach((a) => linha(a, false)); y -= lh * 0.25; }
-  if (avulsos.length) { y += 20; tag('TAMBÉM TEM'); y += lh * 0.25; avulsos.forEach((a) => linha(a, true)); }
-
-  // rodapé
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '900 60px Nunito';
-  g.fillText('Fazemos entregas!', W / 2, 1640);
-  g.fillStyle = '#fff'; retangulo(g, 90, 1690, W - 180, 190, 30); g.fill();
-  g.fillStyle = '#8A4A66'; g.font = '800 38px Nunito'; g.fillText('Peça pelo cardápio online', W / 2, 1748);
-  g.fillStyle = '#C2185B'; g.font = '900 50px Nunito';
-  let link = linkCardapio().replace(/^https?:\/\//, '').replace(/\/$/, '');
-  while (g.measureText(link).width > W - 240 && link.length > 4) link = link.slice(0, -2) + '…';
-  g.fillText(link, W / 2, 1812);
-  g.fillStyle = '#3A0E22'; g.font = '800 40px Nunito'; g.fillText('ou ' + telefoneBonito(cfg.whatsapp), W / 2, 1862);
-
-  const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
-  if (arteUrl) URL.revokeObjectURL(arteUrl);
-  arteUrl = URL.createObjectURL(blob);
-  arteFile = new File([blob], 'cardapio-de-hoje.png', { type: 'image/png' });
+// ---------- dados ----------
+async function carregarPedidos() {
+  const { data, error } = await sb.from('maria_pedidos').select('*').order('criado_em', { ascending: false }).limit(150);
+  if (!error) pedidos = data;
 }
-
 async function atualizar() {
-  try { ({ cfg, itens } = await carregarTudo()); render(); } catch (e) { erro('Sem conexão com o banco. Tente de novo.'); }
+  try { ({ cfg, itens } = await carregarTudo()); await carregarPedidos(); render(); } catch (e) { erro('Sem conexão com o banco. Tente de novo.'); }
 }
 
 async function iniciar() {
@@ -284,11 +377,16 @@ async function iniciar() {
   if (!data.session) return telaLogin();
   const { data: ehAdmin, error } = await sb.rpc('maria_is_admin');
   if (error || !ehAdmin) { await sb.auth.signOut(); return telaLogin('Este login não tem permissão para mexer no cardápio.'); }
-  admin = true;
+  admin = true; email = data.session.user.email;
+  try { await verificarAvisos(); } catch (e) { avisos = 'sem-suporte'; }
   await atualizar();
+  if (destaque) rolarDestaque();
+  escutarMudancas((p) => {
+    if (p && p.table === 'maria_pedidos' && p.eventType === 'INSERT') tocar();
+    atualizar();
+  }, ['maria_itens', 'maria_config', 'maria_pedidos']);
 }
 iniciar();
-escutarMudancas(() => { if (admin) atualizar(); });
 </script>
 </body>
 </html>
