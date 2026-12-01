@@ -18,7 +18,8 @@
 <style>
 .app { padding-bottom: 40px; }
 
-.loja { padding: 16px; }
+.loja { padding: 16px 14px 4px; }
+.pilula svg { width: 16px; height: 16px; }
 .loja .grade2 .chip { min-height: 54px; font-size: 17px; font-weight: 800; }
 .loja .chip.aberto.on { background: var(--verde); border-color: var(--verde); }
 .loja .chip.fechado.on { background: #5E4A53; border-color: #5E4A53; }
@@ -64,8 +65,9 @@ details summary { cursor: pointer; font-family: var(--titulo); font-size: 20px; 
 <div class="app">
   <header class="barra">
     <img class="logo" src="img/logo.webp" alt="" width="46" height="46">
-    <div class="nome"><b>Painel <em>da cozinha</em></b><span>Comidas Caseiras da Maria</span></div>
+    <div class="nome"><b>Comidas Caseiras<br><em>da Maria</em></b><span>Painel da cozinha</span></div>
     <span class="status" id="status" style="display:none">Aberto</span>
+    <a class="btn-sacola" href="/" target="_blank" rel="noopener" aria-label="Abrir o cardápio do cliente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1-5H5l-1 5z"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></a>
   </header>
   <div id="conteudo"><div class="carregando">Carregando…</div></div>
 </div>
@@ -91,7 +93,7 @@ lerRota();
 
 // ---------- login ----------
 function telaLogin(msg = '') {
-  $('#conteudo').innerHTML = `<div class="banner"><img src="img/banner.webp" alt="Comidas Caseiras da Maria" width="1600" height="696"></div><main><section class="card"><div class="corpo"><h2>Entrar no painel</h2>
+  $('#conteudo').innerHTML = `<div class="banner"><img src="img/banner.webp" alt="Comidas Caseiras da Maria" width="1600" height="696"></div><section class="intro"><h1>Painel da cozinha</h1><p>Entre para ver os pedidos e atualizar o cardápio de hoje.</p></section><main><section class="card"><div class="corpo"><h2>Entrar</h2>
     <p class="desc">Use o login da cozinha. Você só precisa entrar uma vez neste celular.</p>
     <form id="f-login">
       <label class="campo">E-mail<input id="l-email" type="email" autocomplete="username" required></label>
@@ -124,7 +126,7 @@ function cardAvisos() {
 function telaPedidos() {
   const abertos = (p) => p.status === 'novo' || p.status === 'confirmado';
   const lista = filtro === 'abertos' ? pedidos.filter(abertos) : pedidos;
-  let h = cardAvisos();
+  let h = `<h2 class="secao-titulo">Pedidos</h2>` + cardAvisos();
   h += `<div class="filtro"><button class="chip ${filtro === 'abertos' ? 'on' : ''}" data-acao="filtro" data-v="abertos">Em andamento (${pedidos.filter(abertos).length})</button><button class="chip ${filtro === 'todos' ? 'on' : ''}" data-acao="filtro" data-v="todos">Todos</button></div>`;
   if (!lista.length) h += `<section class="card"><div class="corpo" style="text-align:center"><p class="vazio">${filtro === 'abertos' ? 'Nenhum pedido em andamento.' : 'Nenhum pedido ainda.'}</p></div></section>`;
   h += lista.map((p) => `<section class="card ped ${destaque === p.id ? 'destaque' : ''}" id="ped-${p.id}">
@@ -152,7 +154,7 @@ function telaCardapio() {
   for (const [cat, nome] of grupos) {
     const lista = porCategoria(itens, cat);
     if (!lista.length) continue;
-    h += `<div class="grupo">${nome}</div><section class="card">${lista.map((it) => `<div class="prod ${it.disponivel ? '' : 'fora'}">
+    h += `<h2 class="secao-titulo">${nome}</h2><section class="card">${lista.map((it) => `<div class="prod ${it.disponivel ? '' : 'fora'}">
       <div><div class="n">${esc(it.nome)}</div>${cat === 'avulso' ? `<div class="desc" style="margin:0;font-size:13px">${it.preco != null ? brl(it.preco) : 'sem preço'}</div>` : ''}</div>
       <div style="display:flex;gap:6px;flex:none"><button class="bt ${it.disponivel ? 'tem' : ''}" data-acao="tem" data-id="${it.id}">Tem</button><button class="bt ${it.disponivel ? '' : 'acab'}" data-acao="acabou" data-id="${it.id}">Acabou</button></div></div>`).join('')}</section>`;
   }
@@ -205,7 +207,10 @@ function render() {
   $('#status').style.display = '';
   $('#status').textContent = cfg.aberto ? 'Aberto' : 'Fechado';
   $('#status').classList.toggle('fechado', !cfg.aberto);
-  let h = `<div class="banner"><img src="img/banner.webp" alt="Comidas Caseiras da Maria" width="1600" height="696"></div><div class="loja"><section class="card"><div class="corpo">
+  let h = `<div class="banner"><img src="img/banner.webp" alt="Comidas Caseiras da Maria" width="1600" height="696"></div>
+    <section class="intro"><h1>Painel da cozinha</h1><p>Acompanhe os pedidos e atualize o cardápio de hoje.</p>
+      <div class="pilulas"><span class="pilula">${ICONES.sacola} ${novos ? `${novos} ${novos === 1 ? 'pedido novo' : 'pedidos novos'}` : 'Nenhum pedido novo'}</span><span class="pilula">${ICONES.sino} ${avisos === 'ativo' ? 'Avisos ligados' : 'Avisos desligados'}</span><span class="pilula">${ICONES.fone} ${esc(telefoneBonito(cfg.whatsapp))}</span></div></section>
+    <div class="loja"><section class="card"><div class="corpo">
       <div class="linha"><h2 style="font-size:20px">A loja está ${cfg.aberto ? '<span style="color:var(--verde)">aberta</span>' : '<span style="color:var(--suave)">fechada</span>'}</h2></div>
       <div class="grade2" style="margin-top:12px"><button class="chip aberto ${cfg.aberto ? 'on' : ''}" data-acao="aberto" data-v="1">Estamos abertos</button><button class="chip fechado ${cfg.aberto ? '' : 'on'}" data-acao="aberto" data-v="0">Estamos fechados</button></div>
     </div></section></div>
