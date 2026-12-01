@@ -41,7 +41,9 @@ import { NOME_LOJA, SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
 const $ = (s) => document.querySelector(s);
 let cfg = null, itens = [];
-let escolha = { base: null, acomp: null, qtd: 1 };
+let escolha = { tam: 'grande', base: null, acomp: null, qtd: 1 };
+const TAM = { pequeno: 'Pequeno', grande: 'Grande' };
+const precoTam = (t) => { const v = t === 'pequeno' ? cfg.preco_pequeno : cfg.preco_grande; return v != null ? Number(v) : null; };
 let form = { nome: '', tipo: 'entrega', endereco: '', pag: 'pix', troco: '', obs: '' };
 let pedido = [];
 let comprovante = null; // arquivo escolhido pelo cliente
@@ -58,11 +60,11 @@ function opcoesBase() {
   return ops;
 }
 function precoUnit(l) {
-  if (l.tipo === 'prato') return cfg.preco_prato != null ? Number(cfg.preco_prato) : null;
+  if (l.tipo === 'prato') return precoTam(l.tam || 'grande');
   const it = itens.find((i) => i.id === l.id);
   return it && it.preco != null ? Number(it.preco) : null;
 }
-const nomeLinha = (l) => l.tipo === 'prato' ? `Pratinho ${l.base} com ${l.acomp}` : l.nome;
+const nomeLinha = (l) => l.tipo === 'prato' ? `Pratinho ${(TAM[l.tam] || 'Grande').toLowerCase()} – ${l.base} com ${l.acomp}` : l.nome;
 const linhaOk = (l) => l.tipo === 'prato' ? l.baseIds.every(disp) && disp(l.acompId) : disp(l.id);
 function totalPedido() { const p = pedido.map((l) => precoUnit(l)); return p.every((x) => x != null) ? pedido.reduce((a, l) => a + precoUnit(l) * l.qtd, 0) : null; }
 const qtdTotal = () => pedido.reduce((a, l) => a + l.qtd, 0);
@@ -108,14 +110,16 @@ function render() {
 
   h += `<h2 class="secao-titulo">Hoje tem</h2>
   <section class="card"><div class="foto"><img src="img/prato.webp" alt="Pratinho com arroz, baião e acompanhamentos" loading="lazy"></div><div class="corpo">
-    <div class="linha"><h2>Pratinho da Maria</h2>${cfg.preco_prato != null ? `<span class="preco">${brl(cfg.preco_prato)}</span>` : ''}</div>
-    <p class="desc">Escolha a base e um acompanhamento.</p>`;
+    <div class="linha"><h2>Pratinho da Maria</h2></div>
+    <p class="desc">Escolha o tamanho, a base e um acompanhamento.</p>`;
   if (!pratoOk) h += `<p class="vazio" style="margin-top:14px;font-weight:700">Os pratinhos de hoje acabaram.</p>`;
   else {
-    h += `<p class="rotulo">1 · Base</p><div class="chips">` +
+    h += `<p class="rotulo">1 · Tamanho</p><div class="grade2">` +
+      ['pequeno', 'grande'].map((t) => `<button class="chip tam ${escolha.tam === t ? 'on' : ''}" data-acao="tam" data-v="${t}">${TAM[t]}${precoTam(t) != null ? `<small>${brl(precoTam(t))}</small>` : ''}</button>`).join('') +
+      `</div><p class="rotulo">2 · Base</p><div class="chips">` +
       bases.map((b) => `<button class="chip ${b.chave === escolha.base ? 'on' : ''}" data-acao="base" data-v="${b.chave}">${esc(b.nome)}</button>`).join('') +
       porCategoria(itens, 'base').filter((b) => !b.disponivel).map((b) => `<button class="chip" disabled>${esc(b.nome)}</button>`).join('') +
-      `</div><p class="rotulo">2 · Acompanhamento</p><div class="opcoes">` +
+      `</div><p class="rotulo">3 · Acompanhamento</p><div class="opcoes">` +
       acomps.map((a) => `<button class="opcao ${a.id === escolha.acomp ? 'on' : ''}" data-acao="acomp" data-v="${a.id}" ${a.disponivel ? '' : 'disabled'}><span class="nome">${esc(a.nome)}</span>${a.disponivel ? `<span class="bola">${a.id === escolha.acomp ? ICONES.check : ''}</span>` : '<span class="tag-acabou">ACABOU</span>'}</button>`).join('') +
       `</div><div class="linha" style="margin-top:18px"><div class="qtd"><button data-acao="menos" aria-label="Diminuir">−</button><span>${escolha.qtd}</span><button data-acao="mais" aria-label="Aumentar">+</button></div><button class="btn" style="flex:1" data-acao="addPrato">Adicionar</button></div>`;
   }
@@ -252,7 +256,8 @@ document.addEventListener('click', async (ev) => {
   lerCampos();
   const { acao, v } = b.dataset;
   const i = Number(b.dataset.i);
-  if (acao === 'base') escolha.base = v;
+  if (acao === 'tam') escolha.tam = v;
+  else if (acao === 'base') escolha.base = v;
   else if (acao === 'acomp') escolha.acomp = v;
   else if (acao === 'mais') escolha.qtd++;
   else if (acao === 'menos') escolha.qtd = Math.max(1, escolha.qtd - 1);
@@ -260,8 +265,8 @@ document.addEventListener('click', async (ev) => {
     const base = opcoesBase().find((o) => o.chave === escolha.base);
     const ac = itens.find((a) => a.id === escolha.acomp);
     if (!base || !ac) return;
-    const igual = pedido.find((l) => l.tipo === 'prato' && l.base === base.nome && l.acompId === ac.id);
-    if (igual) igual.qtd += escolha.qtd; else pedido.push({ tipo: 'prato', base: base.nome, baseIds: base.ids, acomp: ac.nome, acompId: ac.id, qtd: escolha.qtd });
+    const igual = pedido.find((l) => l.tipo === 'prato' && (l.tam || 'grande') === escolha.tam && l.base === base.nome && l.acompId === ac.id);
+    if (igual) igual.qtd += escolha.qtd; else pedido.push({ tipo: 'prato', tam: escolha.tam, base: base.nome, baseIds: base.ids, acomp: ac.nome, acompId: ac.id, qtd: escolha.qtd });
     escolha.qtd = 1;
   } else if (acao === 'addAvulso') {
     const it = itens.find((a) => a.id === v);

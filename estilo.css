@@ -112,3 +112,6 @@ label.campo { display: block; margin-top: 14px; font-size: 14px; font-weight: 80
 .flutuante { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--creme) 70%, rgba(251,247,243,0)); }
 .flutuante .btn { width: 100%; max-width: 492px; margin: 0 auto; display: flex; justify-content: space-between; min-height: 56px; box-shadow: 0 8px 24px rgba(140, 29, 71, .3); }
 .esconde { display: none !important; }
+.chip.tam { min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 16px; }
+.chip.tam small { font-size: 14px; font-weight: 800; color: var(--vinho); }
+.chip.tam.on small { color: #fff; opacity: .9; }
