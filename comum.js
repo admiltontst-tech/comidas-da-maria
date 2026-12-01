@@ -59,24 +59,20 @@ export const ICONES = {
 export function topoFixo() {
   const topo = document.getElementById('topo'), espaco = document.getElementById('topo-espaco');
   if (!topo || !espaco) return;
-  const banner = topo.querySelector('.banner');
-  const COMPACTO = 78;
+  const barra = topo.querySelector('.barra');
   let compacto = false;
   const medir = () => {
-    const cheio = Math.round(topo.clientWidth * 696 / 1600);
-    document.documentElement.style.setProperty('--banner-cheio', cheio + 'px');
-    const barra = topo.querySelector('.barra').offsetHeight;
-    espaco.style.height = (cheio + barra) + 'px';
-    document.documentElement.style.setProperty('--topo-h', ((compacto ? COMPACTO : cheio) + barra) + 'px');
+    espaco.style.setProperty('--barra-h', barra.offsetHeight + 'px');
+    document.documentElement.style.setProperty('--topo-h', topo.offsetHeight + 'px');
   };
   const aoRolar = () => {
     const y = window.scrollY;
     const novo = compacto ? y > 20 : y > 90; // folga para não ficar piscando
-    if (novo !== compacto) { compacto = novo; topo.classList.toggle('compacto', compacto); medir(); }
+    if (novo !== compacto) { compacto = novo; topo.classList.toggle('compacto', compacto); }
   };
   window.addEventListener('scroll', aoRolar, { passive: true });
   window.addEventListener('resize', medir);
-  if ('ResizeObserver' in window) new ResizeObserver(medir).observe(topo.querySelector('.barra'));
-  banner?.querySelector('img')?.addEventListener('load', medir);
+  if ('ResizeObserver' in window) new ResizeObserver(medir).observe(topo);
+  else topo.addEventListener('transitionend', medir);
   medir(); aoRolar();
 }
