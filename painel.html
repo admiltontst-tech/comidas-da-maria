@@ -78,6 +78,8 @@ details summary { font-size: 17px; }
 .det-botao > summary::-webkit-details-marker { display: none; }
 .det-botao > summary::after { content: ''; width: 8px; height: 8px; margin-left: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
 .det-botao[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.usuario { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linha); font-size: 14.5px; }
+.usuario:first-child { border-top: 0; }
 </style>
 </head>
 <body>
@@ -98,10 +100,12 @@ details summary { font-size: 17px; }
 <script type="module">
 import { sb, brl, esc, telefoneBonito, carregarTudo, escutarMudancas, porCategoria, numeroPedido, urlArte, ICONES, topoFixo } from './comum.js';
 topoFixo();
-import { VAPID_PUBLIC } from './config.js';
+import { VAPID_PUBLIC, SUPABASE_URL, SUPABASE_KEY } from './config.js';
+const DOMINIO = 'cozinha.comidasdamaria.app';
+const usuarioDe = (nome) => String(nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '.').replace(/[^a-z0-9.]/g, '').replace(/\.+/g, '.').replace(/^\.|\.$/g, '').slice(0, 30);
 
 const $ = (s) => document.querySelector(s);
-let cfg = null, itens = [], pedidos = [], admin = false, email = '';
+let cfg = null, itens = [], pedidos = [], admin = false, email = '', dono = false, usuarios = null, msgUsuarios = '';
 let aba = 'pedidos', destaque = null, filtro = 'abertos';
 let avisos = 'verificando'; // verificando | ativo | inativo | negado | sem-suporte | ios-instalar
 let msgArte = '';
@@ -120,15 +124,17 @@ function telaLogin(msg = '') {
   $('#conteudo').innerHTML = `<section class="intro"><h1>Painel da cozinha</h1><p>Entre para ver os pedidos e atualizar o cardápio de hoje.</p></section><main><section class="card"><div class="corpo"><h2>Entrar</h2>
     <p class="desc">Use o login da cozinha. Você só precisa entrar uma vez neste celular.</p>
     <form id="f-login">
-      <label class="campo">E-mail<input id="l-email" type="email" autocomplete="username" required></label>
+      <label class="campo">Usuário<input id="l-email" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Ex.: joao"></label>
       <label class="campo">Senha<input id="l-senha" type="password" autocomplete="current-password" required></label>
       ${msg ? `<div class="erro" style="margin-top:12px">${esc(msg)}</div>` : ''}
       <button class="btn cheio" style="margin-top:16px">Entrar</button>
     </form></div></section></main>`;
   $('#f-login').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const { error } = await sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-senha').value });
-    if (error) return telaLogin('E-mail ou senha incorretos.');
+    const v = $('#l-email').value.trim();
+    const login = v.includes('@') ? v : `${usuarioDe(v)}@${DOMINIO}`;
+    const { error } = await sb.auth.signInWithPassword({ email: login, password: $('#l-senha').value });
+    if (error) return telaLogin('Usuário ou senha incorretos.');
     iniciar();
   });
 }
@@ -221,7 +227,8 @@ function telaAjustes() {
     <section class="card"><div class="corpo"><h2>Link do cardápio</h2>
       <div class="pix"><div class="linha"><span class="chave">${esc(linkCardapio())}</span><button class="chip" data-acao="copiarLink">Copiar</button></div></div>
     </div></section>
-    <p class="nota">Conectado como ${esc(email)}</p>
+    ${dono ? telaUsuarios() : ''}
+    <p class="nota">Conectado como ${esc(email.endsWith('@' + DOMINIO) ? email.split('@')[0] : email)}</p>
     <button class="btn claro cheio" data-acao="sair">Sair deste celular</button>`;
 }
 
@@ -247,6 +254,8 @@ function render() {
   $('#f-cfg')?.addEventListener('submit', salvarConfig);
   $('#f-novo')?.addEventListener('submit', novoItem);
   $('#f-arte')?.addEventListener('change', enviarArte);
+  $('#f-usuario')?.addEventListener('submit', novoUsuario);
+  $('#f-usuario')?.querySelector('[name=nome]')?.addEventListener('input', (ev) => { const u = usuarioDe(ev.target.value); $('#u-previa').innerHTML = u ? `Usuário para entrar: <b>${esc(u)}</b>` : ''; });
   document.title = (novos ? `(${novos}) ` : '') + 'Painel da cozinha · Comidas da Maria';
 }
 function rolarDestaque() { setTimeout(() => document.getElementById('ped-' + destaque)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200); }
@@ -300,6 +309,47 @@ async function enviarArte(e) {
   if (antigo) await sb.storage.from('maria-arte').remove([antigo]);
   msgArte = '<span class="ok">Arte salva!</span>';
   await atualizar();
+}
+
+// ---------- usuários da cozinha (só o dono) ----------
+async function chamarUsuarios(corpo) {
+  try {
+    const { data } = await sb.auth.getSession();
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/maria-usuarios`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + data.session.access_token }, body: JSON.stringify(corpo) });
+    return await r.json();
+  } catch (e) { return { erro: 'Sem conexão. Tente de novo.' }; }
+}
+async function carregarUsuarios() {
+  const r = await chamarUsuarios({ acao: 'listar' });
+  usuarios = r.usuarios || [];
+  if (r.erro) msgUsuarios = `<div class="erro">${esc(r.erro)}</div>`;
+  render();
+}
+function telaUsuarios() {
+  const lista = usuarios === null ? '<p class="vazio">Carregando…</p>' : usuarios.map((u) => `<div class="usuario">
+      <div><b>${esc(u.nome || u.email)}</b><div class="desc" style="margin:0">${u.papel === 'dono' ? 'Dono · entra com o e-mail' : 'Usuário: <b>' + esc(u.usuario || '') + '</b>'}</div></div>
+      ${u.papel === 'dono' ? '<span class="st confirmado">DONO</span>' : `<div style="display:flex;gap:6px;flex:none"><button class="chip" data-acao="userSenha" data-email="${esc(u.email)}">Senha</button><button class="lixo" data-acao="userRemover" data-email="${esc(u.email)}" aria-label="Remover ${esc(u.nome)}">${ICONES.lixo}</button></div>`}
+    </div>`).join('');
+  return `<section class="card"><div class="corpo"><h2>Usuários da cozinha</h2>
+    <p class="desc">Quem estiver aqui pode entrar no painel com o <b>usuário</b> e a senha. Só você pode adicionar ou remover.</p>
+    <div style="margin-top:10px">${lista}</div>
+    <form id="f-usuario">
+      <label class="campo">Nome<input name="nome" type="text" maxlength="40" required placeholder="Ex.: João"></label>
+      <label class="campo">Senha (mínimo 6)<input name="senha" type="text" minlength="6" maxlength="40" required autocomplete="new-password" autocapitalize="none"></label>
+      <p class="desc" id="u-previa" style="margin-top:8px"></p>
+      <button class="btn cheio" style="margin-top:12px">Adicionar usuário</button>
+    </form>
+    <div style="margin-top:10px">${msgUsuarios}</div>
+  </div></section>`;
+}
+async function novoUsuario(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Criando…';
+  const r = await chamarUsuarios({ acao: 'criar', nome: f.get('nome'), senha: f.get('senha') });
+  document.activeElement?.blur();
+  msgUsuarios = r.erro ? `<div class="erro">${esc(r.erro)}</div>` : `<div class="ok-box">Pronto! Entra com o usuário <b>${esc(r.usuario)}</b> e a senha que você criou.</div>`;
+  await carregarUsuarios();
 }
 
 // ---------- avisos (push) ----------
@@ -388,6 +438,20 @@ document.addEventListener('click', async (ev) => {
     } catch (e) {}
     return;
   } else if (acao === 'copiarLink') { try { await navigator.clipboard.writeText(linkCardapio()); b.textContent = 'Copiado!'; } catch (e) {} return; }
+  else if (acao === 'userSenha') {
+    const u = (usuarios || []).find((x) => x.email === b.dataset.email);
+    const senha = prompt(`Nova senha para ${u?.nome || ''} (mínimo 6 caracteres):`);
+    if (!senha) return;
+    const r2 = await chamarUsuarios({ acao: 'senha', email: b.dataset.email, senha });
+    msgUsuarios = r2.erro ? `<div class="erro">${esc(r2.erro)}</div>` : '<span class="ok">Senha trocada!</span>';
+    return render();
+  } else if (acao === 'userRemover') {
+    const u = (usuarios || []).find((x) => x.email === b.dataset.email);
+    if (!confirm(`Remover o acesso de ${u?.nome || 'este usuário'}? Ele não vai mais conseguir entrar no painel.`)) return;
+    const r2 = await chamarUsuarios({ acao: 'remover', email: b.dataset.email });
+    msgUsuarios = r2.erro ? `<div class="erro">${esc(r2.erro)}</div>` : '<span class="ok">Acesso removido.</span>';
+    return carregarUsuarios();
+  }
   else if (acao === 'sair') { if (!confirm('Sair do painel neste celular?')) return; await sb.auth.signOut(); admin = false; telaLogin(); return; }
   else return;
   if (r && r.error) erro('Não consegui salvar. Verifique a internet. (' + r.error.message + ')');
@@ -406,9 +470,10 @@ async function atualizar() {
 async function iniciar() {
   const { data } = await sb.auth.getSession();
   if (!data.session) return telaLogin();
-  const { data: ehAdmin, error } = await sb.rpc('maria_is_admin');
-  if (error || !ehAdmin) { await sb.auth.signOut(); return telaLogin('Este login não tem permissão para mexer no cardápio.'); }
-  admin = true; email = data.session.user.email;
+  const { data: papel, error } = await sb.rpc('maria_papel');
+  if (error || !papel) { await sb.auth.signOut(); return telaLogin('Este login não tem permissão para mexer no cardápio.'); }
+  admin = true; dono = papel === 'dono'; email = data.session.user.email;
+  if (dono) carregarUsuarios();
   try { await verificarAvisos(); } catch (e) { avisos = 'sem-suporte'; }
   await atualizar();
   if (destaque) rolarDestaque();
