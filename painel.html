@@ -123,6 +123,8 @@ details summary { font-size: 17px; }
 .chip.dia svg { width: 14px; height: 14px; }
 .chips .chip.dia:not(.on) { color: var(--suave); text-decoration: line-through; text-decoration-color: rgba(117,96,106,.5); }
 .grupo { margin: 10px 4px -6px; }
+.btn-remover { color: var(--vermelho); border-color: #F2C9C5; }
+.btn-remover:hover { background: var(--vermelho-claro); }
 </style>
 </head>
 <body>
@@ -168,7 +170,7 @@ details summary { font-size: 17px; }
         <ul><li><b>O que vai ter hoje?</b>: marque o que vai ser vendido no dia. Ex.: hoje não tem pratinho, só macarronada e cachorro-quente → toque em <b>Pratinho hoje: Não</b> e deixe marcados só os dois. O que estiver desmarcado não aparece para o cliente.</li><li><b>Acabou</b>: o item fica riscado para o cliente na hora e não dá para escolher.</li><li><b>Tem</b>: o item volta para o cardápio.</li><li><b>Começar novo dia</b>: marca tudo como “Tem” e abre a loja. Use no começo de cada dia de venda.</li><li><b>Adicionar ou remover itens</b>: para colocar uma comida nova (escolha se é acompanhamento, base ou vendido separado) ou tirar uma que não vai mais vender.</li></ul></details>
 
       <details><summary>⚙️ Ajustes</summary>
-        <ul><li><b>Arte do status</b>: anexe a arte feita no outro app. Depois use <b>Compartilhar</b> para postar no status do WhatsApp.</li><li><b>Preços</b>: pratinho pequeno, grande e os itens vendidos separados. Não esqueça de tocar em <b>Salvar</b>.</li><li><b>WhatsApp</b>: o número que recebe os pedidos.</li><li><b>Chave Pix, nome e cidade</b>: usados no Pix copia e cola do cliente.</li><li><b>Aviso no cardápio</b>: uma frase que aparece no topo do site (ex.: “Entregas a partir das 11h”).</li><li><b>Link do cardápio</b>: copie e mande para os clientes.</li></ul></details>
+        <ul><li><b>Arte do status</b>: anexe a arte feita no outro app. Depois use <b>Compartilhar</b> para postar no status do WhatsApp. <b>Trocar a arte</b> coloca outra no lugar e <b>Remover arte</b> apaga.</li><li><b>Preços</b>: pratinho pequeno, grande e os itens vendidos separados. Não esqueça de tocar em <b>Salvar</b>.</li><li><b>WhatsApp</b>: o número que recebe os pedidos.</li><li><b>Chave Pix, nome e cidade</b>: usados no Pix copia e cola do cliente.</li><li><b>Aviso no cardápio</b>: uma frase que aparece no topo do site (ex.: “Entregas a partir das 11h”).</li><li><b>Link do cardápio</b>: copie e mande para os clientes.</li></ul></details>
 
       <details><summary>👥 Usuários da cozinha</summary>
         <p>Só o dono vê esta parte, em <b>Ajustes</b>.</p>
@@ -386,7 +388,8 @@ function telaAjustes() {
   return `<section class="card"><div class="corpo"><h2>Arte do status</h2>
       <p class="desc">Anexe aqui a arte feita no outro app. Fica salva para quem usa o painel compartilhar no status.</p>
       ${arte ? `<div class="arte-prev"><img src="${esc(arte)}" alt="Arte do status atual"></div>
-        <div class="grade2" style="margin-top:12px"><button class="btn" data-acao="compartilharArte">Compartilhar</button><a class="btn claro" href="${esc(arte)}" download="arte-do-status" target="_blank" rel="noopener">Baixar</a></div>` : ''}
+        <div class="grade2" style="margin-top:12px"><button class="btn" data-acao="compartilharArte">Compartilhar</button><a class="btn claro" href="${esc(arte)}" download="arte-do-status" target="_blank" rel="noopener">Baixar</a></div>
+        <button class="btn claro cheio btn-remover" style="margin-top:10px" data-acao="removerArte">${ICONES.lixo} Remover arte</button>` : ''}
       <label class="anexo" style="margin-top:12px">${ICONES.anexo}<span class="arq">${arte ? 'Trocar a arte' : 'Anexar arte do status'}</span><input id="f-arte" type="file" accept="image/jpeg,image/png,image/webp"></label>
       <div id="arte-msg" style="margin-top:8px">${msgArte}</div>
     </div></section>
@@ -621,6 +624,12 @@ document.addEventListener('click', async (ev) => {
     const { data, error } = await sb.functions.invoke('maria-notificar', { body: { teste: true } });
     b.textContent = error ? 'Falhou' : (data?.enviado ? 'Enviado!' : 'Nenhum celular');
     return;
+  } else if (acao === 'removerArte') {
+    if (!confirm('Remover a arte do status? Ela some do painel para todos.')) return;
+    const antigo = cfg.arte_path;
+    r = await sb.from('maria_config').update({ arte_path: null }).eq('id', 1);
+    if (!r.error && antigo) await sb.storage.from('maria-arte').remove([antigo]);
+    msgArte = r.error ? '' : '<span class="ok">Arte removida.</span>';
   } else if (acao === 'compartilharArte') {
     try {
       const blob = await (await fetch(urlArte(cfg.arte_path))).blob();
