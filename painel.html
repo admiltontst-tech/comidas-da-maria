@@ -125,6 +125,10 @@ details summary { font-size: 17px; }
 .grupo { margin: 10px 4px -6px; }
 .btn-remover { color: var(--vermelho); border-color: #F2C9C5; }
 .btn-remover:hover { background: var(--vermelho-claro); }
+.prod.sub { padding-left: 30px; background: #FDFBFA; }
+.prod.sub .n { font-size: 14px; font-weight: 700; }
+.sabores-dia { margin: 8px 0 0 14px; padding-left: 12px; border-left: 2px solid var(--rosa-borda); }
+.sabores-dia > span { display: block; font-size: 12px; font-weight: 700; color: var(--suave); margin-bottom: 6px; }
 </style>
 </head>
 <body>
@@ -167,7 +171,7 @@ details summary { font-size: 17px; }
         <p>Só conta o que foi pedido pelo site. Pedidos cancelados não entram.</p></details>
 
       <details><summary>🍛 Cardápio do dia</summary>
-        <ul><li><b>O que vai ter hoje?</b>: marque o que vai ser vendido no dia. Ex.: hoje não tem pratinho, só macarronada e cachorro-quente → toque em <b>Pratinho hoje: Não</b> e deixe marcados só os dois. O que estiver desmarcado não aparece para o cliente.</li><li><b>Acabou</b>: o item fica riscado para o cliente na hora e não dá para escolher.</li><li><b>Tem</b>: o item volta para o cardápio.</li><li><b>Começar novo dia</b>: marca tudo como “Tem” e abre a loja. Use no começo de cada dia de venda.</li><li><b>Adicionar ou remover itens</b>: para colocar uma comida nova (escolha se é acompanhamento, base ou vendido separado) ou tirar uma que não vai mais vender.</li></ul></details>
+        <ul><li><b>O que vai ter hoje?</b>: marque o que vai ser vendido no dia. Ex.: hoje não tem pratinho, só macarronada e cachorro-quente → toque em <b>Pratinho hoje: Não</b> e deixe marcados só os dois. O que estiver desmarcado não aparece para o cliente.</li><li><b>Acabou</b>: o item fica riscado para o cliente na hora e não dá para escolher.</li><li><b>Tem</b>: o item volta para o cardápio.</li><li><b>Começar novo dia</b>: marca tudo como “Tem” e abre a loja. Use no começo de cada dia de venda.</li><li><b>Comida com sabores</b> (ex.: lasanha de frango, carne e mista): em <b>Adicionar ou remover itens</b>, escolha “Comida vendida separado”, escreva <b>Lasanha</b> e em Sabores <b>Frango, Carne, Mista</b>. Depois dá para incluir mais sabores com “Novo sabor de uma comida que já existe”. Cada sabor tem seu Tem/Acabou e pode ser marcado ou não no dia.</li><li><b>Adicionar ou remover itens</b>: para colocar uma comida nova (escolha se é acompanhamento, base ou vendido separado) ou tirar uma que não vai mais vender.</li></ul></details>
 
       <details><summary>⚙️ Ajustes</summary>
         <ul><li><b>Arte do status</b>: anexe a arte feita no outro app. Depois use <b>Compartilhar</b> para postar no status do WhatsApp. <b>Trocar a arte</b> coloca outra no lugar e <b>Remover arte</b> apaga.</li><li><b>Preços</b>: pratinho pequeno, grande e os itens vendidos separados. Não esqueça de tocar em <b>Salvar</b>.</li><li><b>WhatsApp</b>: o número que recebe os pedidos.</li><li><b>Chave Pix, nome e cidade</b>: usados no Pix copia e cola do cliente.</li><li><b>Aviso no cardápio</b>: uma frase que aparece no topo do site (ex.: “Entregas a partir das 11h”).</li><li><b>Link do cardápio</b>: copie e mande para os clientes.</li></ul></details>
@@ -185,7 +189,7 @@ details summary { font-size: 17px; }
 </div>
 
 <script type="module">
-import { sb, brl, esc, telefoneBonito, carregarTudo, escutarMudancas, porCategoria, numeroPedido, urlArte, ICONES, topoFixo } from './comum.js';
+import { sb, brl, esc, telefoneBonito, carregarTudo, escutarMudancas, porCategoria, saboresDe, numeroPedido, urlArte, ICONES, topoFixo } from './comum.js';
 topoFixo();
 import { VAPID_PUBLIC, SUPABASE_URL, SUPABASE_KEY } from './config.js';
 const DOMINIO = 'cozinha.comidasdamaria.app';
@@ -348,10 +352,16 @@ function telaVendas() {
 }
 
 function telaCardapio() {
-  const grupos = [['base', 'Base do pratinho'], ['acomp', 'Acompanhamentos'], ['avulso', 'Vendidos separado']];
-  const doPrato = itens.filter((i) => i.categoria !== 'avulso');
+  const doPrato = itens.filter((i) => i.categoria === 'base' || i.categoria === 'acomp');
   const pratoHoje = doPrato.some((i) => i.no_dia !== false);
-  const chipDia = (it) => `<button class="chip dia ${it.no_dia !== false ? 'on' : ''}" data-acao="dia" data-id="${it.id}" aria-pressed="${it.no_dia !== false}">${it.no_dia !== false ? ICONES.check : ''}${esc(it.nome)}</button>`;
+  const hoje = (i) => i.no_dia !== false;
+  const chipDia = (it) => `<button class="chip dia ${hoje(it) ? 'on' : ''}" data-acao="dia" data-id="${it.id}" aria-pressed="${hoje(it)}">${hoje(it) ? ICONES.check : ''}${esc(it.nome)}</button>`;
+  const avulsos = porCategoria(itens, 'avulso');
+  const precoDe = (it) => { const pai = it.pai ? itens.find((x) => x.id === it.pai) : null; const v = it.preco ?? pai?.preco; return v != null ? brl(v) : 'sem preço'; };
+  const linhaTem = (it, sub = false) => `<div class="prod ${it.disponivel ? '' : 'fora'} ${sub ? 'sub' : ''}">
+      <div><div class="n">${sub ? '↳ ' : ''}${esc(it.nome)}</div>${it.categoria === 'avulso' || it.categoria === 'sabor' ? `<div class="desc" style="margin:0;font-size:12.5px">${precoDe(it)}</div>` : ''}</div>
+      <div style="display:flex;gap:6px;flex:none"><button class="bt ${it.disponivel ? 'tem' : ''}" data-acao="tem" data-id="${it.id}">Tem</button><button class="bt ${it.disponivel ? '' : 'acab'}" data-acao="acabou" data-id="${it.id}">Acabou</button></div></div>`;
+
   let h = `<h2 class="secao-titulo">O que vai ter hoje?</h2>
     <section class="card"><div class="corpo">
       <p class="desc" style="margin-top:0">Marque o que vai ser vendido hoje. O que estiver desmarcado <b>não aparece</b> para o cliente.</p>
@@ -359,26 +369,35 @@ function telaCardapio() {
         <div class="grade2" style="width:150px"><button class="chip ${pratoHoje ? 'on' : ''}" data-acao="diaPrato" data-v="1">Sim</button><button class="chip ${pratoHoje ? '' : 'on'}" data-acao="diaPrato" data-v="0">Não</button></div></div>
       ${pratoHoje ? `<p class="rotulo">Base</p><div class="chips">${porCategoria(itens, 'base').map(chipDia).join('')}</div>
       <p class="rotulo">Acompanhamentos</p><div class="chips">${porCategoria(itens, 'acomp').map(chipDia).join('')}</div>` : ''}
-      <p class="rotulo">Vendidos separado</p><div class="chips">${porCategoria(itens, 'avulso').map(chipDia).join('') || '<span class="desc">Nenhum. Adicione em “Adicionar ou remover itens”.</span>'}</div>
+      <p class="rotulo">Vendidos separado</p>
+      ${avulsos.length ? avulsos.map((a) => { const sabs = saboresDe(itens, a.id);
+        return `<div class="chips">${chipDia(a)}</div>${sabs.length && hoje(a) ? `<div class="sabores-dia"><span>Sabores de ${esc(a.nome)}:</span><div class="chips">${sabs.map(chipDia).join('')}</div></div>` : ''}`; }).join('<div style="height:8px"></div>')
+        : '<span class="desc">Nenhum. Adicione em “Adicionar ou remover itens”.</span>'}
     </div></section>
     <h2 class="secao-titulo">Acabou alguma coisa?</h2>
     <p style="margin:-4px 4px 0;color:var(--suave);font-weight:600;font-size:13.5px">Toque em <b style="color:var(--vermelho)">Acabou</b> quando terminar. O cardápio do cliente muda na hora.</p>`;
-  for (const [cat, nome] of grupos) {
-    const lista = porCategoria(itens, cat).filter((i) => i.no_dia !== false);
-    if (!lista.length) continue;
-    h += `<div class="grupo">${nome}</div><section class="card">${lista.map((it) => `<div class="prod ${it.disponivel ? '' : 'fora'}">
-      <div><div class="n">${esc(it.nome)}</div>${cat === 'avulso' ? `<div class="desc" style="margin:0;font-size:13px">${it.preco != null ? brl(it.preco) : 'sem preço'}</div>` : ''}</div>
-      <div style="display:flex;gap:6px;flex:none"><button class="bt ${it.disponivel ? 'tem' : ''}" data-acao="tem" data-id="${it.id}">Tem</button><button class="bt ${it.disponivel ? '' : 'acab'}" data-acao="acabou" data-id="${it.id}">Acabou</button></div></div>`).join('')}</section>`;
+  for (const [cat, nome] of [['base', 'Base do pratinho'], ['acomp', 'Acompanhamentos']]) {
+    const lista = porCategoria(itens, cat).filter(hoje);
+    if (lista.length) h += `<div class="grupo">${nome}</div><section class="card">${lista.map((it) => linhaTem(it)).join('')}</section>`;
   }
+  const avHoje = avulsos.filter(hoje);
+  if (avHoje.length) h += `<div class="grupo">Vendidos separado</div><section class="card">${avHoje.map((a) => linhaTem(a) + saboresDe(itens, a.id).filter(hoje).map((x) => linhaTem(x, true)).join('')).join('')}</section>`;
+
   h += `<button class="btn claro cheio" data-acao="tudoTem">Começar novo dia (tudo "Tem")</button>
     <details class="det-botao"><summary class="btn cheio">Adicionar ou remover itens</summary><section class="card" style="margin-top:12px"><div class="corpo">
       <form id="f-novo">
-        <label class="campo">Nome do item<input name="nome" type="text" required maxlength="60" placeholder="Ex.: Feijoada"></label>
-        <label class="campo">Tipo<select name="categoria"><option value="acomp">Acompanhamento do pratinho</option><option value="base">Base do pratinho</option><option value="avulso">Vendido separado (ex.: cachorro-quente)</option></select></label>
-        <label class="campo">Preço (só para vendido separado)<input name="preco" type="text" inputmode="decimal" placeholder="Ex.: 8"></label>
-        <button class="btn cheio" style="margin-top:16px">Adicionar item</button>
+        <label class="campo">Tipo<select name="categoria" id="n-cat">
+          <option value="avulso">Comida separada (lasanha, macarronada…)</option>
+          <option value="sabor">Novo sabor de uma comida</option>
+          <option value="acomp">Acompanhamento do pratinho</option>
+          <option value="base">Base do pratinho</option></select></label>
+        <label class="campo" id="n-pai-campo" style="display:none">De qual comida?<select name="pai">${avulsos.map((a) => `<option value="${a.id}">${esc(a.nome)}</option>`).join('')}</select></label>
+        <label class="campo"><span id="n-nome-rot">Nome da comida</span><input name="nome" type="text" required maxlength="60" placeholder="Ex.: Lasanha"></label>
+        <label class="campo" id="n-sab-campo">Sabores (opcional, separe por vírgula)<input name="sabores" type="text" maxlength="200" placeholder="Ex.: Frango, Carne, Mista"></label>
+        <label class="campo" id="n-preco-campo"><span id="n-preco-rot">Preço</span><input name="preco" type="text" inputmode="decimal" placeholder="Ex.: 15"></label>
+        <button class="btn cheio" style="margin-top:16px">Adicionar</button>
       </form>
-      <div style="margin-top:16px">${itens.map((it) => `<div class="linha" style="border-top:1px solid var(--linha);padding:4px 0"><span style="font-weight:700">${esc(it.nome)}</span><button class="lixo" data-acao="apagar" data-id="${it.id}" aria-label="Remover ${esc(it.nome)}">${ICONES.lixo}</button></div>`).join('')}</div>
+      <div style="margin-top:16px">${[...porCategoria(itens, 'base'), ...porCategoria(itens, 'acomp'), ...avulsos.flatMap((a) => [a, ...saboresDe(itens, a.id)])].map((it) => `<div class="linha" style="border-top:1px solid var(--linha);padding:4px 0${it.categoria === 'sabor' ? ';padding-left:18px' : ''}"><span style="font-weight:${it.categoria === 'sabor' ? 600 : 700}">${it.categoria === 'sabor' ? '↳ ' : ''}${esc(it.nome)}</span><button class="lixo" data-acao="apagar" data-id="${it.id}" aria-label="Remover ${esc(it.nome)}">${ICONES.lixo}</button></div>`).join('')}</div>
     </div></section></details>`;
   return h;
 }
@@ -398,7 +417,7 @@ function telaAjustes() {
       <form id="f-cfg">
         <div class="grade2"><label class="campo">Pratinho pequeno (R$)<input name="preco_pequeno" type="text" inputmode="decimal" value="${cfg.preco_pequeno ?? ''}" placeholder="Ex.: 12"></label>
         <label class="campo">Pratinho grande (R$)<input name="preco_grande" type="text" inputmode="decimal" value="${cfg.preco_grande ?? ''}" placeholder="Ex.: 18"></label></div>
-        ${porCategoria(itens, 'avulso').map((a) => `<label class="campo">Preço: ${esc(a.nome)} (R$)<input name="preco-${a.id}" type="text" inputmode="decimal" value="${a.preco ?? ''}"></label>`).join('')}
+        ${porCategoria(itens, 'avulso').map((a) => `<label class="campo">Preço: ${esc(a.nome)} (R$)<input name="preco-${a.id}" type="text" inputmode="decimal" value="${a.preco ?? ''}"></label>` + saboresDe(itens, a.id).map((x) => `<label class="campo" style="padding-left:16px">↳ ${esc(x.nome)} (vazio = mesmo preço)<input name="preco-${x.id}" type="text" inputmode="decimal" value="${x.preco ?? ''}"></label>`).join('')).join('')}
         <label class="campo">WhatsApp que recebe os pedidos (com DDD)<input name="whatsapp" type="tel" value="${esc(telefoneBonito(cfg.whatsapp))}"></label>
         <label class="campo">Chave Pix (aparece para o cliente)<input name="chave_pix" type="text" value="${esc(cfg.chave_pix ?? '')}"></label>
         <label class="campo">Nome de quem recebe o Pix<input name="pix_nome" type="text" maxlength="60" value="${esc(cfg.pix_nome ?? '')}"></label>
@@ -436,6 +455,15 @@ function render() {
   document.querySelectorAll('details').forEach((d) => { if (abertos.includes(d.querySelector('summary').textContent)) d.open = true; });
   $('#f-cfg')?.addEventListener('submit', salvarConfig);
   $('#f-novo')?.addEventListener('submit', novoItem);
+  const nCat = $('#n-cat');
+  if (nCat) { const ajusta = () => { const c = nCat.value;
+    $('#n-pai-campo').style.display = c === 'sabor' ? '' : 'none';
+    $('#n-sab-campo').style.display = c === 'avulso' ? '' : 'none';
+    $('#n-preco-campo').style.display = c === 'avulso' || c === 'sabor' ? '' : 'none';
+    $('#n-nome-rot').textContent = c === 'sabor' ? 'Nome do sabor' : c === 'avulso' ? 'Nome da comida' : 'Nome';
+    $('#n-preco-rot').textContent = c === 'sabor' ? 'Preço (deixe vazio para usar o mesmo da comida)' : 'Preço';
+    $('#f-novo [name=nome]').placeholder = c === 'sabor' ? 'Ex.: Quatro queijos' : c === 'avulso' ? 'Ex.: Lasanha' : 'Ex.: Feijoada'; };
+    nCat.addEventListener('change', ajusta); ajusta(); }
   $('#f-arte')?.addEventListener('change', enviarArte);
   $('#f-usuario')?.addEventListener('submit', novoUsuario);
   $('#f-usuario')?.querySelector('[name=nome]')?.addEventListener('input', (ev) => { const u = usuarioDe(ev.target.value); $('#u-previa').innerHTML = u ? `Usuário para entrar: <b>${esc(u)}</b>` : ''; });
@@ -456,7 +484,7 @@ async function salvarConfig(e) {
   if (zap.length === 10 || zap.length === 11) zap = '55' + zap;
   const { error } = await sb.from('maria_config').update({ preco_pequeno: pp, preco_grande: pg, whatsapp: zap, chave_pix: f.get('chave_pix').trim() || null, pix_nome: f.get('pix_nome').trim() || null, pix_cidade: f.get('pix_cidade').trim() || null, aviso: f.get('aviso').trim() || null, atualizado_em: new Date().toISOString() }).eq('id', 1);
   if (error) return erro('Não consegui salvar: ' + error.message);
-  for (const a of porCategoria(itens, 'avulso')) {
+  for (const a of [...porCategoria(itens, 'avulso'), ...porCategoria(itens, 'sabor')]) {
     const p = num(f.get('preco-' + a.id));
     if (p !== undefined && p !== a.preco) await sb.from('maria_itens').update({ preco: p }).eq('id', a.id);
   }
@@ -469,10 +497,22 @@ async function novoItem(e) {
   e.preventDefault();
   const f = new FormData(e.target);
   const cat = f.get('categoria');
-  const ordem = Math.max(0, ...porCategoria(itens, cat).map((i) => i.ordem)) + 1;
-  const preco = cat === 'avulso' ? num(f.get('preco')) : null;
-  const { error } = await sb.from('maria_itens').insert({ nome: f.get('nome').trim(), categoria: cat, preco: preco === undefined ? null : preco, ordem });
-  if (error) return erro('Não consegui adicionar: ' + error.message);
+  const nome = String(f.get('nome')).trim();
+  const preco = cat === 'avulso' || cat === 'sabor' ? num(f.get('preco')) : null;
+  if (preco === undefined) return erro('Preço inválido. Use só números, ex.: 15 ou 15,50.');
+  let pai = null;
+  if (cat === 'sabor') { pai = f.get('pai'); if (!pai) return erro('Primeiro cadastre a comida (ex.: Lasanha) e depois os sabores.'); }
+  const irmaos = cat === 'sabor' ? saboresDe(itens, pai) : porCategoria(itens, cat);
+  const ordem = Math.max(0, ...irmaos.map((i) => i.ordem)) + 1;
+  const ins = await sb.from('maria_itens').insert({ nome, categoria: cat, preco, ordem, pai }).select('id').single();
+  if (ins.error) return erro('Não consegui adicionar: ' + ins.error.message);
+  if (cat === 'avulso') {
+    const sabs = String(f.get('sabores') || '').split(',').map((x) => x.trim()).filter(Boolean);
+    if (sabs.length) {
+      const r2 = await sb.from('maria_itens').insert(sabs.map((n, i) => ({ nome: n, categoria: 'sabor', pai: ins.data.id, ordem: i + 1 })));
+      if (r2.error) return erro('A comida foi criada, mas não consegui criar os sabores: ' + r2.error.message);
+    }
+  }
   document.activeElement?.blur();
   await atualizar();
 }
@@ -587,8 +627,8 @@ document.addEventListener('click', async (ev) => {
     const it = itens.find((i) => i.id === id); it.no_dia = it.no_dia === false; render();
     r = await sb.from('maria_itens').update({ no_dia: it.no_dia }).eq('id', id);
   } else if (acao === 'diaPrato') {
-    const on = v === '1'; const ids = itens.filter((i) => i.categoria !== 'avulso').map((i) => i.id);
-    itens.forEach((i) => { if (i.categoria !== 'avulso') i.no_dia = on; }); render();
+    const on = v === '1'; const ehPrato = (i) => i.categoria === 'base' || i.categoria === 'acomp'; const ids = itens.filter(ehPrato).map((i) => i.id);
+    itens.forEach((i) => { if (ehPrato(i)) i.no_dia = on; }); render();
     r = await sb.from('maria_itens').update({ no_dia: on }).in('id', ids);
   } else if (acao === 'aberto') {
     cfg.aberto = v === '1'; render();
@@ -599,7 +639,8 @@ document.addEventListener('click', async (ev) => {
     if (!r.error) r = await sb.from('maria_config').update({ aberto: true }).eq('id', 1);
   } else if (acao === 'apagar') {
     const it = itens.find((i) => i.id === id);
-    if (!confirm(`Remover "${it.nome}" do cardápio? Isso não pode ser desfeito.`)) return;
+    const ns = saboresDe(itens, id).length;
+    if (!confirm(`Remover "${it.nome}" do cardápio?${ns ? ` Os ${ns} sabores dele também serão removidos.` : ''} Isso não pode ser desfeito.`)) return;
     r = await sb.from('maria_itens').delete().eq('id', id);
   } else if (acao === 'st') {
     const p = pedidos.find((x) => x.id === id);

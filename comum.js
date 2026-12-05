@@ -27,7 +27,10 @@ export async function carregarTudo(soDoDia = false) {
   ]);
   if (c.error) throw c.error;
   if (i.error) throw i.error;
-  return { cfg: c.data, itens: soDoDia ? i.data.filter((x) => x.no_dia !== false) : i.data };
+  if (!soDoDia) return { cfg: c.data, itens: i.data };
+  const dia = i.data.filter((x) => x.no_dia !== false);
+  const ids = new Set(dia.map((x) => x.id));
+  return { cfg: c.data, itens: dia.filter((x) => x.categoria !== 'sabor' || ids.has(x.pai)) };
 }
 
 // Chama "aoMudar" sempre que algo mudar no banco (tempo real) e quando a tela volta a aparecer
@@ -41,6 +44,7 @@ export function escutarMudancas(aoMudar, tabelas = ['maria_itens', 'maria_config
 }
 
 export const porCategoria = (itens, cat) => itens.filter((i) => i.categoria === cat);
+export const saboresDe = (itens, id) => itens.filter((i) => i.categoria === 'sabor' && i.pai === id);
 
 export const ICONES = {
   sacola: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
